@@ -1,0 +1,112 @@
+---
+/**
+ * Layout base: es-CO, metadatos, encabezado, navegación (inferior fija en móvil, superior en
+ * escritorio) con áreas táctiles ≥ 44 px, y marca de actualización (FR-003).
+ */
+import '../styles/global.css';
+import UpdatedAt from '@/components/UpdatedAt.astro';
+import { url } from '@/lib/url';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Fecha propia para "Actualizado" (p. ej. torneo con datos anteriores). */
+  updatedAt?: string;
+}
+
+const { title, description = 'Torneos de Deporte Comunitario de El Peñol: posiciones, partidos y estadísticas.', updatedAt } =
+  Astro.props;
+const siteName = 'Torneos El Peñol';
+const fullTitle = title === siteName ? title : `${title} · ${siteName}`;
+
+const current = Astro.url.pathname;
+const nav = [
+  { href: url(), label: 'Hoy', icon: 'M8 2v3M16 2v3M3.5 9h17M5 4.5h14A1.5 1.5 0 0 1 20.5 6v13A1.5 1.5 0 0 1 19 20.5H5A1.5 1.5 0 0 1 3.5 19V6A1.5 1.5 0 0 1 5 4.5Z', match: (p: string) => p === url() },
+  { href: url('torneos/'), label: 'Torneos', icon: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4ZM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3', match: (p: string) => p.startsWith(url('torneos/')) },
+  { href: url('instalar/'), label: 'Instalar', icon: 'M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2', match: (p: string) => p.startsWith(url('instalar/')) },
+];
+---
+
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#15803d" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content="es_CO" />
+    <slot name="head" />
+  </head>
+  <body class="min-h-dvh pb-20 md:pb-0">
+    <a href="#contenido" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-surface focus:p-2">
+      Saltar al contenido
+    </a>
+    <header class="sticky top-0 z-30 border-b border-line bg-brand-700 text-white">
+      <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4">
+        <a href={url()} class="flex min-h-11 items-center text-lg font-bold">{siteName}</a>
+        <nav aria-label="Principal" class="hidden md:block">
+          <ul class="flex gap-1">
+            {
+              nav.map((item) => (
+                <li>
+                  <a
+                    href={item.href}
+                    aria-current={item.match(current) ? 'page' : undefined}
+                    class="flex min-h-11 items-center rounded px-3 font-medium hover:bg-brand-800 aria-[current=page]:bg-brand-800"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="contenido" class="mx-auto max-w-5xl px-4 py-4">
+      <slot />
+    </main>
+
+    <footer class="mx-auto max-w-5xl px-4 pb-6">
+      <UpdatedAt date={updatedAt} />
+      <p class="mt-1 text-xs text-ink-muted">Datos publicados por Deporte Comunitario El Peñol en Notion.</p>
+    </footer>
+
+    <nav
+      aria-label="Principal"
+      class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+    >
+      <ul class="grid grid-cols-3">
+        {
+          nav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={item.match(current) ? 'page' : undefined}
+                class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium text-ink-muted aria-[current=page]:text-accent"
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  class="size-6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d={item.icon} />
+                </svg>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </body>
+</html>

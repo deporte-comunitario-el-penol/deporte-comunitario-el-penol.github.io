@@ -1,0 +1,16 @@
+---
+/** "Actualizado: …" (FR-003). Por defecto usa la fecha del snapshot; acepta una fecha propia (p. ej. torneo `stale`). */
+import { formatUpdatedAt } from '@/lib/format';
+import { getMeta } from '@/lib/snapshot';
+
+interface Props {
+  date?: string;
+  class?: string;
+}
+const { date, class: className } = Astro.props;
+const iso = date ?? getMeta().generatedAt;
+---
+
+<p class:list={['text-sm text-ink-muted', className]}>
+  Actualizado: <time datetime={iso}>{formatUpdatedAt(iso)}</time>
+</p>

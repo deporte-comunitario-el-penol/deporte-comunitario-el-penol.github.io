@@ -81,10 +81,10 @@ implementación y deben fallar primero.
 
 ### UI base y despliegue
 
-- [ ] T022 Crear src/layouts/BaseLayout.astro con `<html lang="es-CO">`, metadatos, encabezado, navegación inferior fija en móvil (Hoy · Torneos · Instalar) y superior en escritorio, áreas táctiles ≥ 44 px, y el componente src/components/UpdatedAt.astro, que muestra "Actualizado: …" desde `SnapshotMeta.generatedAt` o desde una fecha opcional que recibe (FR-003)
-- [ ] T023 [P] Crear la página "Página no encontrada" con enlace a la lista de torneos en src/pages/404.astro
-- [ ] T024 [P] Crear el workflow de CI .github/workflows/ci.yml para pull requests y push: npm ci, check, test, build con `SNAPSHOT=fixture` y test:e2e
-- [ ] T025 Crear el workflow de despliegue .github/workflows/deploy.yml. Disparadores: `schedule` cada 30 min, `workflow_dispatch` y push a `main`. Pasos: check y test; luego `fetch-data` con el secreto `NOTION_TOKEN`; luego build; luego upload-pages-artifact y deploy-pages, con permisos mínimos. Incluir un paso que mantenga activo el workflow programado (research D9)
+- [X] T022 Crear src/layouts/BaseLayout.astro con `<html lang="es-CO">`, metadatos, encabezado, navegación inferior fija en móvil (Hoy · Torneos · Instalar) y superior en escritorio, áreas táctiles ≥ 44 px, y el componente src/components/UpdatedAt.astro, que muestra "Actualizado: …" desde `SnapshotMeta.generatedAt` o desde una fecha opcional que recibe (FR-003)
+- [X] T023 [P] Crear la página "Página no encontrada" con enlace a la lista de torneos en src/pages/404.astro
+- [X] T024 [P] Crear el workflow de CI .github/workflows/ci.yml para pull requests y push: npm ci, check, test, build con `SNAPSHOT=fixture` y test:e2e
+- [X] T025 Crear el workflow de despliegue .github/workflows/deploy.yml. Disparadores: `schedule` cada 30 min, `workflow_dispatch` y push a `main`. Pasos: check y test; luego `fetch-data` con el secreto `NOTION_TOKEN`; luego build; luego upload-pages-artifact y deploy-pages, con permisos mínimos. Incluir un paso que mantenga activo el workflow programado (research D9)
 
 **Checkpoint**: `npm run fetch-data` genera un snapshot válido con los 11 torneos y el sitio vacío se despliega en GitHub Pages
 

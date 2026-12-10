@@ -22,6 +22,14 @@ planear o implementar cualquier cosa.
 - Las skills de Spec Kit viven en `.claude/skills/speckit-*`; scripts y plantillas en `.specify/`
   (no editar las plantillas a mano).
 
+## Comandos
+
+- `npm run fetch-data`: lee Notion y genera `src/data/snapshot.json` (requiere `NOTION_TOKEN` en `.env`).
+- `npm run dev` / `npm run dev:fixture`: servidor local con datos reales / con
+  `tests/fixtures/snapshot.sample.json` (no requiere token).
+- `npm run check` (astro check + ESLint), `npm test` (Vitest), `npx vitest run tests/unit/x.test.ts`
+  para una sola prueba, `npm run test:e2e` (Playwright sobre `build:fixture`).
+
 ## Arquitectura decidida
 
 - **Sitio estático** (Astro + TypeScript strict + Tailwind), publicado en GitHub Pages.

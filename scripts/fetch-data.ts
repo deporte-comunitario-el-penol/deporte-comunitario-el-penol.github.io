@@ -86,7 +86,7 @@ async function main() {
     manifest = (await discover(site, ROOT_PAGE_ID)).manifest;
     console.log(`Descubiertos ${manifest.tournaments.length} torneos en ${manifest.disciplines.length} disciplinas`);
   } catch (e) {
-    if (!previousManifest) throw new Error(`Falló el descubrimiento y no hay manifiesto anterior: ${errorMessage(e)}`);
+    if (!previousManifest) throw new Error(`Falló el descubrimiento y no hay manifiesto anterior: ${errorMessage(e)}`, { cause: e });
     manifest = previousManifest;
     issues.push({
       tournament: null,
