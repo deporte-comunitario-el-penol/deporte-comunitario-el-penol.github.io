@@ -1,0 +1,47 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Qué es este proyecto
+
+Frontend (PWA) que muestra de forma más cómoda los torneos deportivos comunitarios de El Peñol
+publicados en Notion ("Deporte Comunitario":
+https://coconut-taste-bfe.notion.site/Deporte-Comunitario-7d61d80c9ee84bd4b7c3c0026115501a).
+Notion es la única fuente de verdad; la app es de solo lectura. Usuario y documentación en
+español; identificadores de código en inglés.
+
+Los principios no negociables están en `.specify/memory/constitution.md`: léelos antes de
+planear o implementar cualquier cosa.
+
+## Metodología: Spec-Driven Development con GitHub Spec Kit
+
+- Flujo por feature: `/speckit-specify` → `/speckit-clarify` (opcional) → `/speckit-plan` →
+  `/speckit-tasks` → `/speckit-analyze` (opcional) → `/speckit-implement`.
+- Artefactos de cada feature en `specs/<NNN-nombre>/` (spec.md, plan.md, tasks.md, etc.).
+- No implementar código sin `spec.md` y `plan.md` de la feature.
+- Las skills de Spec Kit viven en `.claude/skills/speckit-*`; scripts y plantillas en `.specify/`
+  (no editar las plantillas a mano).
+
+## Arquitectura decidida
+
+- **Sitio estático** (Astro + TypeScript strict + Tailwind), publicado en GitHub Pages.
+- **Datos en tiempo de build**: un GitHub Action (cron + manual) consulta Notion con la API
+  oficial (`@notionhq/client`) usando el secreto `NOTION_TOKEN`, genera el sitio y lo despliega.
+  El navegador nunca habla con Notion (además, Notion no permite CORS).
+- **Capa de datos única**: Notion → validación de esquema → modelo de dominio tipado. La UI
+  nunca consume estructuras crudas de Notion. Un torneo con datos inválidos no debe tumbar el
+  build de los demás.
+- Usar los valores de fórmulas/rollups que ya calcula Notion (PTS, PJ, GD…) en vez de
+  recalcularlos.
+
+## Modelo de datos en Notion (observado)
+
+- Portada: Noticias, "Programación de hoy" por disciplina (Fútbol, Fútbol de salón, Fútbol 7,
+  Fútbol 8), Patrocina, y una subpágina por torneo.
+- Cada torneo tiene sus propias bases de datos (no hay una base global): Equipos (con
+  fórmulas de tabla de posiciones y `Grupo`), Programación (partidos: Equipo 1/2, goles,
+  `Jugado`, `Por W`, fecha, `Fase del torneo`), Jugadores (goles, `Es arquero`), Tarjetas por
+  partido, y vistas enlazadas (Tabla de posiciones por grupo, Goleadores, Valla menos vencida,
+  Tarjetas). Puede haber reglamento en PDF.
+- Los nombres de las bases y propiedades varían entre torneos (p. ej. "V001 Programación
+  Veredal Fútbol"); el mapeo debe tolerarlo.
