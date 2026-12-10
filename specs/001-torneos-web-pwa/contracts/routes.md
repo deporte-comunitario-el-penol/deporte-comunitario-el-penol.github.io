@@ -5,9 +5,9 @@ compartir y abrir directamente (FR-021), y cada una muestra "Actualizado: <fecha
 
 | Ruta | Contenido | Historia |
 |---|---|---|
-| `/` | Programación de hoy por disciplina y torneo (o próximos partidos), accesos a torneos, noticias (Facebook), patrocinadores | US2, US6 |
+| `/` | Programación de hoy por disciplina y torneo (o próximos partidos), accesos a torneos y las secciones de contenido libre de la portada de Notion en su orden (Noticias, Patrocina, otras), cada una con ancla `#{seccion}` | US2, US6 |
 | `/torneos/` | Torneos agrupados por disciplina | US1 |
-| `/torneos/{torneo}/` | Posiciones por grupo (sección por defecto) | US1 |
+| `/torneos/{torneo}/` | Bloque "Información" (si hay contenido libre) + posiciones por grupo (sección por defecto) | US1, US6 |
 | `/torneos/{torneo}/programacion/` | Próximos y resultados por fecha y fase; filtro por equipo (`?equipo={equipo}`) | US3 |
 | `/torneos/{torneo}/goleadores/` | Goleadores | US4 |
 | `/torneos/{torneo}/valla-menos-vencida/` | Arqueros por goles recibidos | US4 |

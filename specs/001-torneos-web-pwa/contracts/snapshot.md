@@ -13,15 +13,26 @@ serialización del [modelo de datos](../data-model.md). El esquema Zod en
     "issues": [{ "tournament": "torneo-veredal", "severity": "warning", "message": "…" }]
   },
   "home": {
-    "newsUrl": "https://www.facebook.com/…",
-    "newsLabel": "Fuerza Deportiva El Peñol",
-    "sponsors": [{ "image": "/media/ab12cd.webp", "alt": "Patrocinador 1" }]
+    "sections": [
+      { "id": "1ba0fce1-…", "title": "Noticias 📰", "slug": "noticias", "kind": "news",
+        "blocks": [
+          { "type": "paragraph", "text": [{ "text": "Síguenos en Facebook:" }] },
+          { "type": "link", "url": "https://www.facebook.com/…", "title": "Fuerza Deportiva El Peñol",
+            "description": null },
+          { "type": "image", "src": "/media/3f2a1b.webp", "alt": "Final del torneo",
+            "caption": null, "width": 1080, "height": 720 }
+        ] },
+      { "id": "62a3fcf9-…", "title": "Patrocina", "slug": "patrocina", "kind": "sponsors",
+        "blocks": [{ "type": "columns", "columns": [[{ "type": "image", "src": "/media/ab12cd.webp",
+          "alt": "Patrocina", "caption": null, "width": 600, "height": 400 }]] }] }
+    ]
   },
   "disciplines": [{ "slug": "futbol", "label": "Fútbol", "tournaments": ["torneo-veredal"] }],
   "tournaments": [{
     "id": "d6496e91-…", "slug": "torneo-veredal", "name": "Torneo Veredal",
     "discipline": "futbol", "status": "ok", "updatedAt": "…",
     "regulationUrl": "/media/9f8e7d.pdf",
+    "info": null,
     "sections": ["standings", "schedule", "scorers", "goalkeepers", "cards", "regulation"],
     "groups": [{ "name": "A", "standings": [{ "position": 1, "teamId": "…", "played": 5,
       "won": 4, "drawn": 1, "lost": 0, "goalsFor": 12, "goalsAgainst": 3, "goalDiff": 9,
@@ -44,4 +55,5 @@ serialización del [modelo de datos](../data-model.md). El esquema Zod en
   anterior (respaldo por torneo) si su `schemaVersion` coincide.
 - Las rutas de `/media/` del snapshot anterior se descargan de nuevo del sitio publicado al
   reutilizarlo.
+- `tournaments` contiene exactamente los torneos de la portada actual de Notion (FR-024).
 - El snapshot no contiene datos internos (`Pagada`, notas de tarjetas) ni el token.

@@ -17,8 +17,9 @@ un token real y se validan en la primera tarea de implementación.
      las **bases de datos de origen**. También contiene torneos antiguos.
 2. **Portada.** Una `column_list` superior con callouts por disciplina ("Fútbol", "Fútbol 8",
    "Fútbol de salón", "Fútbol 7") que enlazan a las páginas de torneos (12 torneos hoy). Luego
-   "Noticias 📰" (solo un bookmark a Facebook "Fuerza Deportiva El Peñol"), "Programación de hoy"
-   (vistas enlazadas filtradas por fecha) y "Patrocina" (imágenes en columnas).
+   "Noticias 📰" (hoy: un texto y un bookmark a Facebook "Fuerza Deportiva El Peñol"; puede
+   recibir imágenes u otro contenido), "Programación de hoy" (vistas enlazadas filtradas por
+   fecha) y "Patrocina" (imágenes en columnas). El contenido de estas secciones cambia libremente.
 3. **Bases de datos por torneo** (Torneo Veredal):
    - *Equipos*: `Equipo` (title), `Grupo` (multi_select), fórmulas `PJ, PG, PE, PP, GF, GC, GD,
      PTS, JL`, conteos de tarjetas (`Número de amarillas/azules/rojas`).
@@ -45,7 +46,7 @@ un token real y se validan en la primera tarea de implementación.
 - **Decision**: un script de build en dos pasos:
   1. *Descubrimiento* con el endpoint del sitio publicado: recorre la portada pública, obtiene
      disciplinas → torneos → vistas enlazadas → **ids de las bases de origen**, el orden y los
-     filtros de cada vista, el reglamento, el enlace de noticias y los patrocinadores.
+     filtros de cada vista, el reglamento y los bloques de contenido libre (portada y torneos).
   2. *Valores* con la API oficial (`@notionhq/client`, token de integración): consulta cada base de
      origen por su id y obtiene filas con fórmulas y rollups ya calculados. **Verificado
      2026-12-10**: el id de colección del sitio publicado es el **id del data source** en la API
@@ -170,11 +171,34 @@ un token real y se validan en la primera tarea de implementación.
 - **Rationale**: URLs legibles para compartir por WhatsApp (FR-021). Si un torneo se renombra, el
   enlace viejo cae en la página 404 con enlace a la lista de torneos (edge case aceptado).
 
+### D14. Contenido libre como bloques genéricos
+
+- **Decision**: las secciones de la portada (salvo las generadas con datos) y el contenido propio
+  de cada página de torneo se convierten en una lista de `ContentBlock` (data-model.md) y se
+  renderizan con un componente recursivo `ContentBlocks.astro`. Las imágenes y los archivos pasan
+  por `media.ts` (D8). Los videos de YouTube y Facebook se embeben con carga diferida (facade: una
+  miniatura con botón, y el iframe solo se carga al tocar, para respetar el presupuesto de
+  rendimiento). Los bloques no soportados se convierten en enlace o se omiten con aviso.
+- **Rationale**: los administradores agregan imágenes, textos o secciones nuevas sin avisar
+  (FR-024–FR-026, SC-008). Fijar la portada a "un enlace + logos" rompería el principio I.
+- **Alternatives considered**: `react-notion-x` (renderiza el formato no oficial, pero trae React
+  al cliente y el estilo de Notion, contra los principios III y VI); secciones fijas en el
+  código (obligan a cambiar el sitio cuando cambia Notion).
+
+### D15. Altas y bajas de torneos
+
+- **Decision**: el descubrimiento de cada build define el conjunto de torneos. El respaldo (D10)
+  solo rellena torneos presentes en ese conjunto. Las páginas de torneos quitados dejan de
+  generarse y caen en el 404 (con enlace a la lista). Si el descubrimiento falla, se usa el
+  manifiesto anterior completo y se abre un issue.
+- **Rationale**: FR-024; evita "torneos fantasma" revividos por el respaldo.
+
 ## Pendientes para el spike (primera tarea de implementación)
 
 1. ~~Confirmar que la API oficial devuelve fórmulas~~ ✅ verificado en Equipos (PJ, PG, GD, PTS,
    JL, Grupo). Falta confirmar rollups de Jugadores (`Goles`).
 2. ~~Confirmar el id~~ ✅ id de colección = id de data source.
-3. Recorrer los 12 torneos y completar los alias de [notion-mapping](./contracts/notion-mapping.md).
+3. Recorrer los 12 torneos y completar los alias de [notion-mapping](./contracts/notion-mapping.md);
+   inventariar los tipos de bloque usados en la portada y en las páginas de torneos.
 4. ✅ Conexión "Sitio Torneos" con acceso a "Deporte Comunitario" y "Administración Deporte
    Comunitario" verificada.

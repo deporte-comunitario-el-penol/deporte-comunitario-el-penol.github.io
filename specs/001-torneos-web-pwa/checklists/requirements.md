@@ -33,5 +33,6 @@
 
 - Validated in 1 iteration. "Notion" and "PWA/instalable" are named because they are the
   product's data source and distribution channel (business constraints), not implementation choices.
+- Amended 2026-12-10 per user: tournaments can be added/removed and home sections (Noticias, etc.) can receive images or any content → FR-024–FR-026, US6 generalized to free content.
 - Scope decisions taken as defaults (review with the user): team page included as P3 (FR-016);
   no historical/finished tournaments (FR-006); no live scores (≤ 60 min delay accepted).

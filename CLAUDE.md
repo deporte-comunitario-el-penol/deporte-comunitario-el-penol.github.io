@@ -38,6 +38,11 @@ planear o implementar cualquier cosa.
   otra página raíz, "Administración Deporte Comunitario". La integración debe compartirse con
   ambas páginas.
 - Las URLs de archivos de Notion caducan: imágenes y PDF se descargan en build a `public/media/`.
+- **Nada del contenido es fijo**: torneos, disciplinas, grupos y secciones aparecen/desaparecen
+  según Notion; las secciones de la portada (Noticias, Patrocina, u otras nuevas) y el contenido
+  propio de cada torneo se renderizan como bloques genéricos (`ContentBlock`). Nunca codificar en
+  la UI qué torneos o qué contenido existen. El respaldo del snapshot anterior jamás revive un
+  torneo quitado de la portada.
 - **Capa de datos única**: Notion → validación de esquema → modelo de dominio tipado. La UI
   nunca consume estructuras crudas de Notion. Un torneo con datos inválidos no debe tumbar el
   build de los demás.

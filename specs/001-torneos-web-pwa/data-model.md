@@ -10,8 +10,9 @@ estructuras de Notion. El formato serializado es el *snapshot* descrito en
 ```text
 Snapshot
  ├── meta (generatedAt, sourceVersion, issues[])
- ├── home (newsUrl, sponsors[])
+ ├── home (sections[] ─→ ContentBlock[])
  └── tournaments[] ──┬── groups[] ── standings[] ─→ Team
+                     ├── info: ContentSection | null
                      ├── teams[]
                      ├── matches[] ─→ Team (home, away)
                      ├── players[] ─→ Team
@@ -36,6 +37,7 @@ rompe el build).
 | name | string | título de la página, sin espacios sobrantes |
 | discipline | Discipline | requerido |
 | regulationUrl | string \| null | ruta local al PDF descargado |
+| info | ContentSection \| null | contenido libre de la página del torneo (bloque "Información"); `null` si no hay |
 | status | `"ok" \| "stale" \| "empty"` | `stale` = datos del snapshot anterior por error de validación; `empty` = sin equipos ni partidos |
 | updatedAt | ISO datetime | momento en que se obtuvieron sus datos |
 | groups | Group[] | ≥ 1 si hay equipos; un único grupo `null` si el torneo no tiene grupos |
@@ -90,8 +92,38 @@ del partido ↓.
 
 ### HomeContent
 
-`newsUrl` (string | null, bookmark de "Noticias"), `newsLabel`, `sponsors[]` `{ image, alt }`
-(rutas locales de imágenes optimizadas).
+`sections[]`: ContentSection en el orden de la portada de Notion. Se excluyen las partes que el
+sitio genera con datos (accesos por disciplina, "Programación de hoy"). Hoy serían "Noticias 📰"
+y "Patrocina", pero puede haber más o menos.
+
+### ContentSection
+
+| Campo | Tipo | Regla |
+|---|---|---|
+| id | string | id del encabezado en Notion |
+| title | string \| null | texto del encabezado (sin emojis para el slug, con emojis para mostrar) |
+| slug | string | ancla única en la página (`#noticias`) |
+| kind | `"news" \| "sponsors" \| "generic"` | por título ("noticias" / "patrocin…"); solo cambia la presentación (p. ej. grilla de logos) |
+| blocks | ContentBlock[] | ≥ 1; una sección sin bloques no se publica |
+
+### ContentBlock (unión discriminada por `type`)
+
+| type | Campos |
+|---|---|
+| `heading` | `level` (2–4), `text` (RichText) |
+| `paragraph` | `text` (RichText) |
+| `list` | `ordered` (bool), `items` (RichText[] con hijos ContentBlock[] opcionales) |
+| `image` | `src` (ruta local en /media/), `alt` (pie de foto → título de sección → "Imagen"), `caption` (RichText \| null), `width`, `height` |
+| `callout` | `icon` (emoji \| null), `children` (ContentBlock[]) |
+| `quote` | `text` (RichText) |
+| `divider` | — |
+| `link` | `url`, `title` \| null, `description` \| null (bookmarks y enlaces) |
+| `video` | `url`, `provider` (`"youtube" \| "facebook" \| "other"`), `embedUrl` \| null |
+| `file` | `src` (ruta local), `name`, `size` \| null |
+| `columns` | `columns` (ContentBlock[][]) |
+
+`RichText` = lista de fragmentos `{ text, bold?, italic?, underline?, strike?, code?, href? }`.
+Bloques no soportados → `link` si tienen URL; si no, se omiten con *warning* (FR-026).
 
 ### SnapshotMeta
 
@@ -103,6 +135,11 @@ del partido ↓.
 - Ids referenciados (equipo de un partido, jugador de una tarjeta) deben existir en el mismo
   torneo; si no, se dejan en `null` y se registra un *warning*.
 - Slugs únicos en su ámbito.
+- **Altas y bajas (FR-024)**: el conjunto de torneos publicados es exactamente el del
+  descubrimiento actual. El respaldo del snapshot anterior solo aplica a torneos que siguen en la
+  portada de Notion; un torneo que ya no está, desaparece. Disciplinas sin torneos no se publican.
+  Si el descubrimiento falla y se usa el manifiesto anterior, se publica ese conjunto (último
+  estado conocido) y se registra un error.
 - Un torneo con errores *bloqueantes* (no se encuentra la base de Equipos, o PTS no numérico) se
   marca `stale` y usa el snapshot anterior; sin snapshot anterior, se publica con `status = "empty"`
   y aviso.

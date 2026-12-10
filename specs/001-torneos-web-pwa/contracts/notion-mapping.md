@@ -9,8 +9,8 @@ sobrantes. La lista de alias se completa en el spike con los 12 torneos (researc
 | Elemento | Cómo se identifica |
 |---|---|
 | Disciplinas y torneos | Callouts dentro de la primera `column_list` de la portada; título del callout = disciplina; páginas hijas/enlazadas = torneos |
-| Noticias | Primer bookmark bajo el encabezado que contiene "Noticias" |
-| Patrocinadores | Imágenes bajo el encabezado "Patrocina" |
+| Secciones de contenido libre | Cada encabezado de nivel 1 (`header`) de la portada y los bloques que le siguen hasta el próximo encabezado de nivel 1, **excepto** "Programación de hoy" (se genera con datos) y la `column_list` de disciplinas. `kind` por título: contiene "noticia" → news; empieza por "patrocin" → sponsors; otro → generic |
+| Información del torneo | Bloques de la página del torneo que no son estructurales (vistas enlazadas, encabezados "Grupo X", archivo de reglamento, separadores sueltos) |
 | Reglamento | Primer bloque de archivo PDF en la página del torneo |
 | Bases del torneo | Ids de colección de las vistas enlazadas de la página del torneo (y de sus subpáginas) |
 | Grupos | Encabezados "Grupo X" seguidos de una vista "Tabla de posiciones" (orden y filtro de la vista) |
@@ -48,6 +48,13 @@ sobrantes. La lista de alias se completa en el spike con los 12 torneos (researc
 | Card.playerId / teamId / matchId | Tarjetas | `Nombre`, `Equipo`, `Partido` | relation (1) |
 
 **Nunca se leen**: `Pagada`, `Nota` u otras propiedades no listadas (FR-023).
+
+## Bloques de contenido soportados
+
+`paragraph`, `header`/`sub_header`/`sub_sub_header`, `bulleted_list`/`numbered_list`, `image`,
+`callout`, `quote`, `divider`, `bookmark`, `video`, `embed`, `file`/`pdf`, `column_list`/`column`,
+`link_to_page`/`page` (→ enlace a la página del torneo si es un torneo; si no, se omite). Otros:
+enlace si tienen URL; si no, se omiten con *warning* (FR-026).
 
 ## Comportamiento ante incumplimiento
 

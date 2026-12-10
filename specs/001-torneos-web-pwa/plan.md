@@ -9,7 +9,8 @@
 Sitio estático instalable (PWA), mobile-first y en español, que presenta la información de los
 torneos de "Deporte Comunitario" publicada en Notion: programación de hoy, posiciones por grupo,
 programación y resultados, goleadores, valla menos vencida, tarjetas, reglamento, ficha de
-equipo, noticias y patrocinadores.
+equipo, y el contenido libre de Notion (noticias, patrocinadores y cualquier sección o imagen
+que agreguen). Torneos y secciones aparecen y desaparecen según Notion.
 
 Enfoque técnico: en cada build (cada 30 min con GitHub Actions, o manual) un script **descubre**
 torneos y bases de datos recorriendo la portada pública de Notion, **obtiene los valores** (incluidas
@@ -92,6 +93,7 @@ src/
 │   │   ├── discover.ts      #   portada → disciplinas → torneos → ids de bases + orden de vistas
 │   │   ├── classify.ts      #   tipo de base según propiedades
 │   │   ├── mapping.ts       #   alias de propiedades → campos de dominio
+│   │   ├── content.ts       #   bloques de Notion → ContentBlock (contenido libre)
 │   │   └── media.ts         #   descarga y optimización de imágenes/PDF
 │   ├── domain/
 │   │   ├── schema.ts        #   esquemas Zod del snapshot (fuente normativa del contrato)
@@ -101,7 +103,7 @@ src/
 │   ├── slug.ts
 │   └── snapshot.ts          # carga del snapshot para las páginas
 ├── data/                    # snapshot.json generado (ignorado por git)
-├── components/              # StandingsTable, MatchCard, MatchList, StatList, CardBadge, TournamentTabs, UpdatedAt, OfflineBanner…
+├── components/              # ContentBlocks (recursivo), VideoFacade, StandingsTable, MatchCard, MatchList, StatList, CardBadge, TournamentTabs, UpdatedAt, OfflineBanner…
 ├── layouts/BaseLayout.astro
 ├── scripts/                 # islas JS: today.ts, team-filter.ts, offline.ts
 ├── pages/                   # según contracts/routes.md

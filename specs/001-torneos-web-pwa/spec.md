@@ -126,23 +126,35 @@ abrirlo.
 
 ---
 
-### User Story 6 - Reglamento, noticias y patrocinadores (Priority: P3)
+### User Story 6 - Noticias, patrocinadores y contenido libre (Priority: P3)
 
-En cada torneo el usuario puede abrir o descargar el reglamento. En la portada ve el enlace a
-las noticias (página de Facebook "Fuerza Deportiva El Peñol") y los logos de los
-patrocinadores.
+Todo el contenido "libre" que los administradores publiquen en Notion aparece en el sitio tal
+como lo organizaron: en la portada, las secciones Noticias, Patrocina y cualquier sección nueva
+que agreguen (texto, imágenes, enlaces, videos, avisos destacados); en cada torneo, el reglamento
+(abrir o descargar) y los avisos, textos o imágenes que pongan en su página.
 
-**Why this priority**: es contenido de apoyo, cambia poco y se consulta con menos frecuencia.
+**Why this priority**: es contenido de apoyo, pero cambia con frecuencia (p. ej. una imagen
+nueva en Noticias) y debe reflejarse sin tocar el sitio.
 
-**Independent Test**: abrir el reglamento PDF del Torneo Veredal y tocar el enlace a
-Facebook desde la portada.
+**Independent Test**: agregar una imagen y un párrafo bajo "Noticias" en Notion, forzar la
+actualización y verlos en la portada en el mismo orden; abrir el reglamento del Torneo Veredal.
 
 **Acceptance Scenarios**:
 
-1. **Given** un torneo con reglamento en Notion, **When** el usuario toca "Reglamento",
+1. **Given** la sección "Noticias" en Notion tiene un texto, una imagen y un enlace, **When** el
+   sitio se actualiza, **Then** la portada muestra los tres, en ese orden, con estilo del sitio.
+2. **Given** los administradores agregan en la portada de Notion una sección nueva con un
+   encabezado (p. ej. "Inscripciones"), **When** el sitio se actualiza, **Then** aparece como
+   una sección más de la portada.
+3. **Given** se quita una imagen o una sección en Notion, **When** el sitio se actualiza,
+   **Then** deja de aparecer.
+4. **Given** un torneo con reglamento en Notion, **When** el usuario toca "Reglamento",
    **Then** se abre el documento.
-2. **Given** la portada, **When** el usuario baja hasta el final, **Then** ve los logos de
-   los patrocinadores publicados en Notion.
+5. **Given** la página de un torneo en Notion tiene un aviso o imagen propia, **When** el
+   usuario abre el torneo, **Then** ve ese contenido en un bloque "Información" del torneo.
+6. **Given** un tipo de contenido que el sitio no sabe mostrar (p. ej. un formulario embebido),
+   **When** el sitio se actualiza, **Then** se muestra como enlace si tiene URL, o se omite sin
+   romper la página.
 
 ---
 
@@ -179,8 +191,15 @@ del torneo.
 - Empates en la tabla de posiciones: se respeta exactamente el orden que define Notion.
 - Nombres de equipos o jugadores muy largos: se recortan con puntos suspensivos en móvil y se
   ven completos al tocar o en pantallas grandes.
-- El usuario abre un enlace a un torneo que ya no existe en Notion: ve una página "Torneo no
-  encontrado" con enlace a la lista de torneos.
+- Se quita un torneo de la portada de Notion: desaparece del sitio (lista, portada, sus
+  páginas) en la siguiente actualización, aunque antes hubiera tenido errores; quien abra un
+  enlace viejo ve "Torneo no encontrado" con enlace a la lista de torneos.
+- Una disciplina se queda sin torneos: deja de mostrarse. Aparece una disciplina nueva en la
+  portada de Notion: se muestra con su nombre tal cual.
+- Se agrega o quita un grupo, o una sección (p. ej. Tarjetas) en un torneo: las pestañas y
+  tablas del torneo se ajustan solas.
+- Una sección de contenido libre queda vacía en Notion: no se muestra en el sitio.
+- Una imagen sin texto alternativo: se usa el pie de foto o el título de la sección.
 - Se crea un torneo nuevo en Notion: aparece en el sitio en la siguiente actualización sin que
   nadie tenga que modificar el sitio.
 
@@ -209,8 +228,9 @@ del torneo.
   Colombia) agrupada por disciplina y torneo, con hora, equipos y marcador si ya se jugó.
 - **FR-008**: Si no hay partidos hoy, la portada DEBE mostrar los próximos partidos
   programados (máximo 10) y un mensaje que lo indique.
-- **FR-009**: La portada DEBE dar acceso a la lista de torneos agrupados por disciplina, al
-  enlace de noticias (Facebook) y a los logos de patrocinadores publicados en Notion.
+- **FR-009**: La portada DEBE dar acceso a la lista de torneos agrupados por disciplina y DEBE
+  mostrar las secciones de contenido libre de la portada de Notion (Noticias, Patrocina y
+  cualquier otra que se agregue), con su contenido y en el orden de Notion.
 
 **Torneo**
 
@@ -244,6 +264,20 @@ del torneo.
 - **FR-023**: El sitio NO DEBE mostrar datos internos de administración que no sean visibles
   en la página pública de Notion (p. ej. si una tarjeta está pagada).
 
+**Contenido dinámico**
+
+- **FR-024**: Torneos, disciplinas, grupos y secciones de torneo DEBEN aparecer y desaparecer
+  según lo que haya en Notion en cada actualización, sin cambios en el sitio. Un torneo quitado
+  de la portada de Notion NO DEBE seguir publicándose (ni siquiera como respaldo de datos
+  anteriores).
+- **FR-025**: El contenido libre (secciones de la portada y bloque "Información" de cada torneo)
+  DEBE mostrar al menos: títulos, párrafos con formato básico y enlaces, listas, imágenes con pie
+  de foto, avisos destacados (callouts), citas, separadores, enlaces/bookmarks, videos (embebido
+  si es de YouTube o Facebook; si no, enlace) y archivos (enlace de descarga), respetando el
+  orden y las columnas de Notion (en móvil, una debajo de otra).
+- **FR-026**: Un tipo de bloque no soportado DEBE mostrarse como enlace si tiene URL u omitirse,
+  y registrarse como aviso para los administradores; nunca debe romper la página ni el build.
+
 ### Key Entities
 
 - **Disciplina**: modalidad deportiva (Fútbol, Fútbol de salón, Fútbol 7, Fútbol 8). Agrupa
@@ -257,7 +291,9 @@ del torneo.
   (pendiente/jugado), marcador y victoria por W.
 - **Jugador**: integrante de un equipo, con goles, indicador de arquero y goles recibidos.
 - **Tarjeta**: sanción a un jugador en un partido, con tipo (amarilla, azul, roja).
-- **Patrocinador**: logo publicado en la portada.
+- **Sección de contenido**: bloque de contenido libre con título opcional (Noticias, Patrocina,
+  otras secciones de la portada, "Información" de un torneo) y una lista ordenada de bloques
+  (texto, imagen, enlace, video, archivo…).
 - **Actualización de datos**: momento en que se obtuvo la última copia de los datos.
 
 ## Success Criteria *(mandatory)*
@@ -277,7 +313,9 @@ del torneo.
 - **SC-006**: El sitio se instala y abre sin conexión en Android (Chrome) e iPhone (Safari).
 - **SC-007**: Cumple accesibilidad básica: contraste suficiente, áreas táctiles de al menos
   44 px y navegación completa con teclado.
-- **SC-008**: Publicar un torneo nuevo no requiere ningún cambio en el sitio, solo en Notion.
+- **SC-008**: Agregar o quitar un torneo, o cambiar el contenido de Noticias/Patrocina (incluidas
+  imágenes), no requiere ningún cambio en el sitio, solo en Notion, y se refleja en la siguiente
+  actualización.
 - **SC-009**: El costo mensual de operación del sitio es 0.
 
 ## Assumptions
@@ -288,10 +326,9 @@ del torneo.
   la estructura actual (cada torneo con sus propias bases de datos).
 - Los torneos visibles son los enlazados en la portada de Notion; los administradores ocultan
   un torneo quitándolo de la portada.
-- "Noticias" corresponde al enlace a la página de Facebook "Fuerza Deportiva El Peñol" que hay
-  hoy en Notion; no hay un listado propio de noticias.
-- Los patrocinadores son las imágenes de la sección "Patrocina"; no se gestionan enlaces ni
-  textos adicionales.
+- Las secciones de la portada se delimitan por sus encabezados en Notion; la "Programación de
+  hoy" y los accesos por disciplina se generan con datos, y el resto se trata como contenido
+  libre.
 - Un retraso de hasta 60 minutos respecto a Notion es aceptable; no se requieren resultados
   en vivo durante los partidos.
 - La disciplina de cada torneo se toma de la sección de la portada de Notion donde aparece.

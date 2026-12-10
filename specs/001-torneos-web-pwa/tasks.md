@@ -50,7 +50,7 @@ implementación y deben fallar primero.
 
 ### Dominio y utilidades
 
-- [ ] T009 [P] Definir los esquemas Zod del snapshot y exportar los tipos inferidos en src/lib/domain/schema.ts. Debe cubrir todas las entidades y campos de data-model.md, incluidos los campos restringidos `Tournament.status`, `Tournament.sections`, `Group.name`, `StandingRow.*` (enteros), `Team.cards`, `Match.kickoff`, `Match.status`, `Match.walkover`, `Player.goals`, `Player.goalsConceded`, `Card.type` y `SnapshotMeta.schemaVersion`, según la forma de contracts/snapshot.md
+- [ ] T009 [P] Definir los esquemas Zod del snapshot y exportar los tipos inferidos en src/lib/domain/schema.ts. Debe cubrir todas las entidades y campos de data-model.md, incluidos los campos restringidos `Tournament.status`, `Tournament.sections`, `Group.name`, `StandingRow.*` (enteros), `Team.cards`, `Match.kickoff`, `Match.status`, `Match.walkover`, `Player.goals`, `Player.goalsConceded`, `Card.type`, `SnapshotMeta.schemaVersion`, `Tournament.info`, `HomeContent.sections`, `ContentSection.kind`, `ContentSection.blocks` (≥ 1) y la unión `ContentBlock`, según la forma de contracts/snapshot.md
 - [ ] T010 [P] Escribir pruebas de slugs (tildes, emojis, espacios, colisiones con sufijo) en tests/unit/slug.test.ts e implementar src/lib/slug.ts (`Tournament.slug` y `Team.slug` de data-model.md; research D13)
 - [ ] T011 [P] Escribir pruebas de formato de fechas (es-CO, `America/Bogota`, "sáb 6 dic · 9:00 p. m.", hora nula → "Hora por confirmar") en tests/unit/format.test.ts e implementar src/lib/format.ts (FR-018)
 
@@ -60,13 +60,13 @@ implementación y deben fallar primero.
 - [ ] T013 [P] Implementar el cliente oficial con `@notionhq/client` (versión de API ≥ 2025-09-03, `dataSources.query` paginado por id de colección, cola de máx. 3 req/s, reintentos ante 429/5xx, token solo desde `process.env.NOTION_TOKEN` y nunca registrado en logs) en src/lib/notion/official.ts (research D2)
 - [ ] T014 [P] Escribir pruebas de clasificación de bases por propiedades presentes con fixtures en tests/unit/classify.test.ts e implementar src/lib/notion/classify.ts (contracts/notion-mapping.md, "Clasificación")
 - [ ] T015 [P] Escribir pruebas del mapeo de propiedades con alias, normalización de nombres (mayúsculas, tildes, emojis, espacios) y extracción de valores por tipo Notion (title, number, formula, rollup, checkbox, select, multi_select, relation, date), incluidas faltantes requeridas → error y opcionales → warning, en tests/unit/mapping.test.ts; implementar en src/lib/notion/mapping.ts y no leer nunca `Pagada` ni `Nota` (FR-023)
-- [ ] T016 Escribir pruebas del descubrimiento con fixtures (disciplinas desde los callouts de la primera `column_list`; torneos; ids de colecciones de las vistas enlazadas de la página y sus subpáginas; grupos "Grupo X" con su vista y `sort`; PDF de reglamento; bookmark de noticias; imágenes de "Patrocina") en tests/unit/discover.test.ts e implementar src/lib/notion/discover.ts, que devuelve un manifiesto tipado (research D1, D4)
+- [ ] T016 Escribir pruebas del descubrimiento con fixtures (disciplinas desde los callouts de la primera `column_list`; torneos; ids de colecciones de las vistas enlazadas de la página y sus subpáginas; grupos "Grupo X" con su vista y `sort`; PDF de reglamento; secciones de contenido libre de la portada delimitadas por encabezados de nivel 1, excluyendo "Programación de hoy" y la `column_list` de disciplinas; bloques no estructurales de cada torneo como contenido "Información") en tests/unit/discover.test.ts. Incluir casos de altas y bajas: torneo agregado, torneo quitado, disciplina nueva, disciplina vacía, grupo agregado, sección nueva en la portada. Implementar src/lib/notion/discover.ts, que devuelve un manifiesto tipado con los bloques crudos de cada sección (research D1, D4, D15; FR-024)
 - [ ] T017 [P] Implementar la descarga de archivos de Notion a public/media/ con nombre por hash de contenido y conversión de imágenes a WebP con ancho máximo usando sharp, devolviendo rutas locales, en src/lib/notion/media.ts (research D8)
 
 ### Ensamblado del snapshot
 
 - [ ] T018 Escribir pruebas del ensamblado base de un torneo en tests/unit/build-tournament.test.ts e implementarlo en src/lib/domain/build-tournament.ts. Debe cubrir equipos, la resolución de referencias entre filas (ids inexistentes → `null` + warning), el cálculo de `Tournament.sections` y de `Tournament.status` (`empty` cuando no hay equipos ni partidos), según data-model.md, "Reglas de validación transversales". Dejar puntos de extensión para posiciones, partidos, jugadores y tarjetas, que se implementan en US1, US2 y US4
-- [ ] T019 [P] Escribir pruebas del respaldo por torneo (error bloqueante → reutiliza el torneo del snapshot anterior con `Tournament.status = "stale"`; sin snapshot anterior → `empty` + issue; `SnapshotMeta.schemaVersion` distinta → no reutiliza) en tests/unit/fallback.test.ts e implementar src/lib/domain/fallback.ts (research D10, contracts/snapshot.md)
+- [ ] T019 [P] Escribir pruebas del respaldo por torneo (error bloqueante → reutiliza el torneo del snapshot anterior con `Tournament.status = "stale"`; sin snapshot anterior → `empty` + issue; `SnapshotMeta.schemaVersion` distinta → no reutiliza; un torneo que ya no está en el descubrimiento actual NO se revive desde el snapshot anterior) en tests/unit/fallback.test.ts e implementar src/lib/domain/fallback.ts (research D10, D15, contracts/snapshot.md; FR-024)
 - [ ] T020 Implementar el orquestador scripts/fetch-data.ts con estos pasos:
   1. Cargar `.env`.
   2. Descargar el snapshot y el manifiesto anteriores desde `<site>/data/snapshot.json`; si no existen, continuar sin ellos.
@@ -77,7 +77,7 @@ implementación y deben fallar primero.
   7. Salir con código ≠ 0 si no se obtuvo ningún torneo.
 
   El archivo opcional notion.overrides.json permite forzar ids.
-- [ ] T021 Crear el snapshot de ejemplo tests/fixtures/snapshot.sample.json (válido según src/lib/domain/schema.ts, con un torneo con grupos, uno sin grupos, uno `stale`, partidos de hoy, uno por W y uno sin hora) e implementar el cargador src/lib/snapshot.ts. El cargador lee src/data/snapshot.json, o el fixture cuando `SNAPSHOT=fixture`, lo valida y expone helpers (`getTournaments`, `getTournament(slug)`, `getTeam`)
+- [ ] T021 Crear el snapshot de ejemplo tests/fixtures/snapshot.sample.json (válido según src/lib/domain/schema.ts, con un torneo con grupos, uno sin grupos, uno `stale`, partidos de hoy, uno por W, uno sin hora, secciones de portada Noticias con texto, enlace e imagen, Patrocina en columnas y una sección genérica, y un torneo con bloque `info`) e implementar el cargador src/lib/snapshot.ts. El cargador lee src/data/snapshot.json, o el fixture cuando `SNAPSHOT=fixture`, lo valida y expone helpers (`getTournaments`, `getTournament(slug)`, `getTeam`)
 
 ### UI base y despliegue
 
@@ -204,19 +204,28 @@ implementación y deben fallar primero.
 
 ---
 
-## Phase 8: User Story 6 - Reglamento, noticias y patrocinadores (Priority: P3)
+## Phase 8: User Story 6 - Noticias, patrocinadores y contenido libre (Priority: P3)
 
-**Goal**: Reglamento descargable por torneo; noticias y patrocinadores en la portada
+**Goal**: Todo el contenido libre de Notion (secciones de la portada, información del torneo,
+reglamento) se publica tal cual, incluidas imágenes y secciones nuevas
 
-**Independent Test**: Abrir el reglamento PDF del Torneo Veredal y el enlace a Facebook desde la portada
+**Independent Test**: Agregar una imagen y un párrafo bajo "Noticias" en Notion, forzar la
+actualización y verlos en la portada en el mismo orden; quitarlos y ver que desaparecen
+
+### Tests for User Story 6
+
+- [ ] T055 [P] [US6] Escribir pruebas de conversión de bloques de Notion a `ContentBlock` con fixtures en tests/unit/content.test.ts. Cubrir cada tipo soportado de contracts/notion-mapping.md, "Bloques de contenido soportados": RichText con formato y enlaces, listas anidadas, columnas, imagen con `alt` derivado (pie de foto → título de sección → "Imagen"), video de YouTube o Facebook con `embedUrl` y otro proveedor sin él, y archivo. También: bloque no soportado con URL → `link`, sin URL → omitido con warning; sección sin bloques → no se publica; `ContentSection.kind` por título (data-model.md `ContentSection`, `ContentBlock`; FR-025, FR-026)
+- [ ] T056 [P] [US6] Escribir la prueba e2e tests/e2e/content.spec.ts sobre el fixture: la portada muestra las secciones en orden con sus anclas, las imágenes con `alt`, el video como miniatura que solo carga el iframe al tocarla, y en un torneo el bloque "Información"; sin scroll horizontal a 360 px
 
 ### Implementation for User Story 6
 
-- [ ] T055 [US6] Integrar en scripts/fetch-data.ts la descarga con src/lib/notion/media.ts del PDF de reglamento (`Tournament.regulationUrl`) y de las imágenes de patrocinadores (`HomeContent.sponsors`), y añadir `regulation` a `Tournament.sections` cuando exista
-- [ ] T056 [P] [US6] Añadir en src/components/TournamentTabs.astro el enlace "Reglamento" (abrir/descargar el PDF de /media/) cuando `Tournament.regulationUrl` no sea nulo (FR-015)
-- [ ] T057 [US6] Añadir a src/pages/index.astro la sección de noticias (enlace a `HomeContent.newsUrl` con `newsLabel`) y la de patrocinadores (logos con texto alternativo), con los componentes src/components/NewsLink.astro y src/components/Sponsors.astro
+- [ ] T057 [US6] Implementar src/lib/notion/content.ts: bloques de Notion → `ContentBlock[]`, con imágenes y archivos descargados vía src/lib/notion/media.ts (research D14)
+- [ ] T058 [US6] Integrar en scripts/fetch-data.ts la conversión de `HomeContent.sections` y `Tournament.info`, y la descarga del PDF de reglamento (`Tournament.regulationUrl`); añadir `regulation` a `Tournament.sections` cuando exista
+- [ ] T059 [P] [US6] Crear el componente recursivo src/components/ContentBlocks.astro, que renderiza cada `ContentBlock` con estilos del sitio (columnas apiladas en móvil, imágenes responsive con `width` y `height`, enlaces externos con `rel="noopener"`), y src/components/VideoFacade.astro (miniatura y botón; el iframe se carga al tocar) (FR-025)
+- [ ] T060 [P] [US6] Añadir en src/components/TournamentTabs.astro el enlace "Reglamento" (abrir/descargar el PDF de /media/) cuando `Tournament.regulationUrl` no sea nulo (FR-015)
+- [ ] T061 [US6] Renderizar en src/pages/index.astro las `HomeContent.sections` en su orden con ContentBlocks (presentación de grilla de logos cuando `kind = "sponsors"`) y anclas `#{slug}`, y en src/pages/torneos/[torneo]/index.astro el bloque "Información" desde `Tournament.info` cuando no sea nulo
 
-**Checkpoint**: US6 funciona sobre la base
+**Checkpoint**: US6 funciona sobre la base; cambios de contenido en Notion se reflejan sin tocar el sitio
 
 ---
 
@@ -228,13 +237,13 @@ implementación y deben fallar primero.
 
 ### Tests for User Story 7
 
-- [ ] T058 [P] [US7] Escribir pruebas de la vista de equipo (posición y grupo; partidos jugados y pendientes; jugadores con goles; tarjetas del equipo) en tests/unit/team-view.test.ts
+- [ ] T062 [P] [US7] Escribir pruebas de la vista de equipo (posición y grupo; partidos jugados y pendientes; jugadores con goles; tarjetas del equipo) en tests/unit/team-view.test.ts
 
 ### Implementation for User Story 7
 
-- [ ] T059 [US7] Implementar el selector de la vista de equipo en src/lib/domain/team-view.ts
-- [ ] T060 [US7] Crear src/pages/torneos/[torneo]/equipos/[equipo].astro con posición, grupo, MatchList de sus partidos, goleadores (StatList) y tarjetas (CardBadge) (FR-016)
-- [ ] T061 [US7] Enlazar los nombres de equipo a su ficha en src/components/StandingsTable.astro, src/components/MatchCard.astro y src/components/StatList.astro
+- [ ] T063 [US7] Implementar el selector de la vista de equipo en src/lib/domain/team-view.ts
+- [ ] T064 [US7] Crear src/pages/torneos/[torneo]/equipos/[equipo].astro con posición, grupo, MatchList de sus partidos, goleadores (StatList) y tarjetas (CardBadge) (FR-016)
+- [ ] T065 [US7] Enlazar los nombres de equipo a su ficha en src/components/StandingsTable.astro, src/components/MatchCard.astro y src/components/StatList.astro
 
 **Checkpoint**: Todas las historias funcionan
 
@@ -244,12 +253,13 @@ implementación y deben fallar primero.
 
 **Purpose**: Avisos a administradores, rendimiento, accesibilidad, seguridad y documentación
 
-- [ ] T062 Añadir a .github/workflows/deploy.yml un paso que lea data-report.json y cree o actualice con `gh` el issue "⚠️ Problemas de datos en Notion" con el detalle por torneo, y lo cierre cuando no haya errores (research D10)
-- [ ] T063 [P] Añadir una prueba e2e de accesibilidad con @axe-core/playwright sobre las rutas principales en tests/e2e/a11y.spec.ts (SC-007)
-- [ ] T064 [P] Medir con Lighthouse móvil la portada y una página de torneo, y ajustar hasta Performance ≥ 90, Accessibility ≥ 90 y JS de cliente ≤ 100 KB comprimido por página; registrar los resultados en specs/001-torneos-web-pwa/quickstart.md
-- [ ] T065 [P] Verificar que el token no aparece en dist/, public/data/snapshot.json ni en los logs del workflow; añadir el chequeo como paso de deploy.yml con grep sobre dist/ (constitución II)
-- [ ] T066 [P] Actualizar CLAUDE.md con los comandos reales (dev, dev:fixture, fetch-data, check, test, una sola prueba con `npx vitest run tests/unit/<archivo>`, test:e2e) y escribir README.md con la descripción y la operación para administradores
-- [ ] T067 Ejecutar la validación completa de specs/001-torneos-web-pwa/quickstart.md (escenarios 1–7) contra el sitio publicado y documentar los resultados
+- [ ] T066 Añadir a .github/workflows/deploy.yml un paso que lea data-report.json y cree o actualice con `gh` el issue "⚠️ Problemas de datos en Notion" con el detalle por torneo, y lo cierre cuando no haya errores (research D10)
+- [ ] T067 [P] Añadir una prueba e2e de accesibilidad con @axe-core/playwright sobre las rutas principales en tests/e2e/a11y.spec.ts (SC-007)
+- [ ] T068 [P] Medir con Lighthouse móvil la portada y una página de torneo, y ajustar hasta Performance ≥ 90, Accessibility ≥ 90 y JS de cliente ≤ 100 KB comprimido por página; registrar los resultados en specs/001-torneos-web-pwa/quickstart.md
+- [ ] T069 [P] Verificar que el token no aparece en dist/, public/data/snapshot.json ni en los logs del workflow; añadir el chequeo como paso de deploy.yml con grep sobre dist/ (constitución II)
+- [ ] T070 [P] Actualizar CLAUDE.md con los comandos reales (dev, dev:fixture, fetch-data, check, test, una sola prueba con `npx vitest run tests/unit/<archivo>`, test:e2e) y escribir README.md con la descripción y la operación para administradores
+- [ ] T071 [P] Añadir al reporte de datos (data-report.json) y al issue de avisos los bloques no soportados y los cambios de altas/bajas detectados frente al snapshot anterior (torneos agregados o quitados), en scripts/fetch-data.ts (FR-024, FR-026)
+- [ ] T072 Ejecutar la validación completa de specs/001-torneos-web-pwa/quickstart.md (escenarios 1–7) contra el sitio publicado y documentar los resultados
 
 ---
 
@@ -269,7 +279,7 @@ implementación y deben fallar primero.
 - **US3 (P2)**: reutiliza `matches.ts` y `MatchCard` de US2 (T036, T037); si US3 va antes que US2, debe adelantarse T036/T037
 - **US4 (P2)**: solo de Foundational
 - **US5 (P2)**: solo de Foundational (T051 modifica astro.config.mjs)
-- **US6 (P3)**: solo de Foundational (T056 toca TournamentTabs de US1; si US1 no existe, se omite T056)
+- **US6 (P3)**: solo de Foundational (T060 y T061 tocan archivos de US1/US2; si aún no existen, se crean mínimos o se omite esa parte)
 - **US7 (P3)**: depende de US1 (posiciones), US3/US2 (partidos) y US4 (jugadores y tarjetas)
 
 ### Within Each User Story
