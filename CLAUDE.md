@@ -25,9 +25,18 @@ planear o implementar cualquier cosa.
 ## Arquitectura decidida
 
 - **Sitio estático** (Astro + TypeScript strict + Tailwind), publicado en GitHub Pages.
-- **Datos en tiempo de build**: un GitHub Action (cron + manual) consulta Notion con la API
-  oficial (`@notionhq/client`) usando el secreto `NOTION_TOKEN`, genera el sitio y lo despliega.
+- **Datos en tiempo de build, en dos pasos** (`scripts/fetch-data.ts`, corre antes de `astro build`
+  en un GitHub Action cada 30 min y manual):
+  1. *Descubrimiento* con el endpoint del sitio publicado (`coconut-taste-bfe.notion.site/api/v3`,
+     sin token): portada → disciplinas → torneos → ids de las bases de origen y orden de las vistas.
+  2. *Valores* con la API oficial (`@notionhq/client`, secreto `NOTION_TOKEN`), porque solo ella
+     devuelve fórmulas/rollups calculados. La API oficial no soporta vistas enlazadas; por eso
+     existe el paso 1.
   El navegador nunca habla con Notion (además, Notion no permite CORS).
+- Las páginas públicas de torneo solo tienen **vistas enlazadas**; las bases de origen viven en
+  otra página raíz, "Administración Deporte Comunitario". La integración debe compartirse con
+  ambas páginas.
+- Las URLs de archivos de Notion caducan: imágenes y PDF se descargan en build a `public/media/`.
 - **Capa de datos única**: Notion → validación de esquema → modelo de dominio tipado. La UI
   nunca consume estructuras crudas de Notion. Un torneo con datos inválidos no debe tumbar el
   build de los demás.

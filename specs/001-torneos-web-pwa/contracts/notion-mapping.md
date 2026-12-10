@@ -1,0 +1,57 @@
+# Contract: Mapeo Notion → dominio
+
+Acuerdo con los administradores de Notion: **qué debe existir en Notion para que el sitio lo
+muestre**. Los nombres se comparan sin distinguir mayúsculas, tildes, emojis ni espacios
+sobrantes. La lista de alias se completa en el spike con los 12 torneos (research, pendientes).
+
+## Descubrimiento (página pública "Deporte Comunitario")
+
+| Elemento | Cómo se identifica |
+|---|---|
+| Disciplinas y torneos | Callouts dentro de la primera `column_list` de la portada; título del callout = disciplina; páginas hijas/enlazadas = torneos |
+| Noticias | Primer bookmark bajo el encabezado que contiene "Noticias" |
+| Patrocinadores | Imágenes bajo el encabezado "Patrocina" |
+| Reglamento | Primer bloque de archivo PDF en la página del torneo |
+| Bases del torneo | Ids de colección de las vistas enlazadas de la página del torneo (y de sus subpáginas) |
+| Grupos | Encabezados "Grupo X" seguidos de una vista "Tabla de posiciones" (orden y filtro de la vista) |
+
+## Clasificación de bases (por propiedades presentes)
+
+| Tipo | Se reconoce si tiene… |
+|---|---|
+| Equipos | `PTS` y `PJ` |
+| Programación | `Equipo 1 Goles` y `Equipo 2 Goles` |
+| Jugadores | `Es arquero` |
+| Tarjetas | `Tarjeta` (select) |
+
+## Campos
+
+| Dominio | Base | Propiedad(es) aceptada(s) | Tipo Notion |
+|---|---|---|---|
+| Team.name | Equipos | `Equipo` (title) | title |
+| Team.group | Equipos | `Grupo` | multi_select/select (primer valor) |
+| StandingRow.played…points | Equipos | `PJ`, `PG`, `PE`, `PP`, `GF`, `GC`, `GD`, `PTS` | formula (number) |
+| StandingRow.fairPlay | Equipos | `JL` | formula (number), opcional |
+| Team.cards | Equipos | `Número de amarillas`, `Número de azules`, `Número de rojas` | formula, opcionales |
+| Match.homeTeamId / awayTeamId | Programación | `Equipo 1`, `Equipo 2` | relation (1) |
+| Match.homeGoals / awayGoals | Programación | `Equipo 1 Goles`, `Equipo 2 Goles` | number |
+| Match.status | Programación | `Jugado` | checkbox |
+| Match.walkover | Programación | `Por W Equipo 1`, `Por W Equipo 2` | checkbox |
+| Match.kickoff | Programación | `Date`, `Fecha` | date |
+| Match.phase | Programación | `Fase del torneo`, `Fase` | select |
+| Player.name | Jugadores | `Nombre` (title) | title |
+| Player.teamId | Jugadores | `Equipo` | relation (1) |
+| Player.goals | Jugadores | `Goles` | rollup/formula/number |
+| Player.isGoalkeeper | Jugadores | `Es arquero` | checkbox |
+| Player.goalsConceded | Jugadores | `Goles en contra` | formula/number |
+| Card.type | Tarjetas | `Tarjeta` (valores con "amarilla"/"azul"/"roja") | select |
+| Card.playerId / teamId / matchId | Tarjetas | `Nombre`, `Equipo`, `Partido` | relation (1) |
+
+**Nunca se leen**: `Pagada`, `Nota` u otras propiedades no listadas (FR-023).
+
+## Comportamiento ante incumplimiento
+
+- Falta una propiedad *requerida* (en negrita en el reporte: nombre del equipo, PTS, equipos del
+  partido): error del torneo → `status = stale` (research D10).
+- Falta una propiedad *opcional* (JL, conteos de tarjetas, fase): *warning*, el campo queda `null`/0.
+- No se encuentra una base de un tipo: se omite esa sección del torneo y se registra un *warning*.

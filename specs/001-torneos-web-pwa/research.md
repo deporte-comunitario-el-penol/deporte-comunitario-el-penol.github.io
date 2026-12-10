@@ -1,0 +1,177 @@
+# Research: Sitio de torneos Deporte Comunitario (PWA)
+
+**Feature**: `001-torneos-web-pwa` | **Fecha**: 2026-12-10
+
+Hallazgos obtenidos inspeccionando el sitio publicado de Notion (2026-12-09/10) y decisiones
+técnicas derivadas. Los puntos marcados **[VERIFICAR EN SPIKE]** dependen de la API oficial con
+un token real y se validan en la primera tarea de implementación.
+
+## Hallazgos sobre la estructura en Notion
+
+1. **Dos árboles de páginas.**
+   - *Deporte Comunitario* (`7d61d80c…`, pública): portada, una página por torneo con **vistas
+     enlazadas** (Tabla de posiciones por grupo, Goleadores, Valla menos vencida, Tarjetas,
+     Programación y Resultados) y el reglamento en PDF.
+   - *Administración Deporte Comunitario* (`df82e17b…`, raíz del espacio, NO es hija de la
+     pública): contiene una página por torneo (p. ej. "V001 26/10/26 Torneo Veredal Fútbol") con
+     las **bases de datos de origen**. También contiene torneos antiguos.
+2. **Portada.** Una `column_list` superior con callouts por disciplina ("Fútbol", "Fútbol 8",
+   "Fútbol de salón", "Fútbol 7") que enlazan a las páginas de torneos (12 torneos hoy). Luego
+   "Noticias 📰" (solo un bookmark a Facebook "Fuerza Deportiva El Peñol"), "Programación de hoy"
+   (vistas enlazadas filtradas por fecha) y "Patrocina" (imágenes en columnas).
+3. **Bases de datos por torneo** (Torneo Veredal):
+   - *Equipos*: `Equipo` (title), `Grupo` (multi_select), fórmulas `PJ, PG, PE, PP, GF, GC, GD,
+     PTS, JL`, conteos de tarjetas (`Número de amarillas/azules/rojas`).
+   - *Programación*: `Partido` (title), `Equipo 1`/`Equipo 2` (relation), `Equipo 1 Goles`/`Equipo 2
+     Goles` (number), `Jugado`, `Por W Equipo 1`, `Por W Equipo 2` (checkbox), `Date` (date con
+     hora y zona `America/Bogota`), `Fase del torneo` (select).
+   - *Jugadores*: `Nombre` (title), `Equipo` (relation), `Goles` (rollup), `Es arquero`
+     (checkbox), `Goles en contra` (formula).
+   - *Tarjetas por partido*: `ID` (title), `Tarjeta` (select), `Nombre` (relation a jugador),
+     `Equipo` (relation), `Partido` (relation), `Pagada` (checkbox, interno, NO se publica).
+   - Los nombres de bases varían entre torneos ("V001 Programación Veredal Fútbol"); los
+     nombres de propiedades parecen consistentes porque los torneos se duplican de una plantilla
+     **[VERIFICAR EN SPIKE en los 12 torneos]**.
+4. **La vista "Tabla de posiciones"** ordena por `PTS ↓, GD ↓, GF ↓, GC ↓, JL ↑` y filtra por grupo.
+5. **El endpoint público del sitio publicado** (`<sitio>.notion.site/api/v3`) entrega estructura,
+   vistas (orden/filtros) e ids de colecciones sin autenticación, pero **no** entrega valores
+   de fórmulas ni rollups, y **no** permite CORS (no se puede llamar desde el navegador).
+6. **Los archivos** (logos, PDF) están en URLs firmadas de S3 que caducan.
+
+## Decisiones
+
+### D1. Obtención de datos: híbrido "estructura pública + valores oficiales", en build
+
+- **Decision**: un script de build en dos pasos:
+  1. *Descubrimiento* con el endpoint del sitio publicado: recorre la portada pública, obtiene
+     disciplinas → torneos → vistas enlazadas → **ids de las bases de origen**, el orden y los
+     filtros de cada vista, el reglamento, el enlace de noticias y los patrocinadores.
+  2. *Valores* con la API oficial (`@notionhq/client`, token de integración): consulta cada base de
+     origen por su id (el id de colección del sitio publicado coincide con el id de base de la
+     API oficial) y obtiene filas con fórmulas y rollups ya calculados.
+- **Rationale**: es la única combinación que cumple a la vez SC-008 (un torneo nuevo aparece sin
+  tocar el sitio, porque la portada pública es el "índice"), FR-004 (valores calculados por
+  Notion) y "los administradores no cambian su forma de trabajar". La API oficial no soporta
+  vistas enlazadas, así que por sí sola no puede saber qué bases corresponden a qué torneo
+  público.
+- **Alternatives considered**:
+  - *Solo API oficial, recorriendo "Administración"*: incluye torneos antiguos y obliga a
+    emparejar por nombre ("Torneo Veredal" ↔ "V001 26/10/26 Torneo Veredal Fútbol"): frágil.
+  - *Solo API oficial + archivo de configuración manual torneo→ids*: viola SC-008.
+  - *Solo endpoint público + recalcular fórmulas*: duplica la lógica de Notion (riesgo de
+    diferencias, viola FR-004).
+  - *Pedir a los admins una base "Configuración"*: cambia su flujo de trabajo.
+- **Mitigación del riesgo del endpoint no oficial**: el descubrimiento produce un *manifiesto*
+  (`torneo → ids de bases + orden de vistas`). Si falla, se reutiliza el manifiesto del último
+  despliegue exitoso (publicado en el sitio) y se emite una alerta. Se permite un archivo opcional
+  `notion.overrides.json` para forzar ids si alguna vez fuera necesario.
+
+### D2. API oficial: versión y límites
+
+- **Decision**: `@notionhq/client` en su última versión estable, con la versión de API vigente
+  (modelo *data sources*: base → `data_sources[0]` → `query`). Cola de peticiones con máximo 3
+  req/s y reintentos con backoff ante 429/5xx.
+- **Rationale**: estimado de ~12 torneos × 4 bases × 1–2 páginas ≈ 100 peticiones (< 1 min).
+- **Riesgo**: las propiedades `relation` y `rollup` de una página pueden truncarse a 25
+  elementos. Solo usamos relaciones de un elemento (equipo de un partido/jugador/tarjeta) y
+  fórmulas numéricas, así que no aplica **[VERIFICAR EN SPIKE]**.
+- **Alternatives considered**: `fetch` manual a la API REST (más código sin beneficio).
+
+### D3. Mapeo de propiedades por nombre con alias + validación
+
+- **Decision**: cada tipo de base (Equipos, Programación, Jugadores, Tarjetas) se identifica por
+  las propiedades que contiene (p. ej. tiene `PTS` → Equipos), no por su nombre. Cada campo
+  del dominio se busca por una lista de alias (`["PTS", "Puntos"]`). La salida se valida con
+  Zod; los errores se acumulan por torneo. Ver [contracts/notion-mapping.md](./contracts/notion-mapping.md).
+- **Rationale**: los ids de propiedades cambian entre bases duplicadas; los nombres son lo que
+  los administradores ven y mantienen.
+
+### D4. Orden de tablas
+
+- **Decision**: aplicar en el build el `sort` de la vista enlazada correspondiente (obtenido en el
+  descubrimiento) sobre los valores oficiales; agrupar las posiciones por la propiedad `Grupo`.
+  Si la vista no está disponible, usar el orden por defecto `PTS ↓, GD ↓, GF ↓, GC ↓, JL ↑`.
+- **Rationale**: la API oficial no expone el orden de las vistas; así respetamos FR-004.
+
+### D5. Framework y estilos: Astro (estático) + TypeScript strict + Tailwind CSS
+
+- **Decision**: Astro con `output: 'static'`, componentes `.astro` sin JS por defecto, y pequeñas
+  "islas" de JS sin framework solo donde hace falta: el filtro por equipo, el cálculo de "hoy" y
+  el aviso de sin conexión.
+- **Rationale**: HTML estático, casi sin JS (presupuesto ≤ 100 KB, gama baja), rutas por archivo
+  y buen soporte de PWA.
+- **Alternatives considered**: Next.js export (más JS en el cliente); Vite + React SPA (peor primera
+  carga y SEO, todo es JS); SvelteKit static (válido, pero con menos integración PWA probada).
+
+### D6. "Programación de hoy" correcta aunque el build sea de ayer
+
+- **Decision**: el build embebe en la portada los partidos desde ayer hasta 14 días adelante; un
+  script pequeño en el cliente calcula "hoy" con la zona `America/Bogota` y muestra los de hoy o,
+  si no hay, los próximos 10. Sin JS se muestran los partidos de la fecha del build.
+- **Rationale**: cumple el escenario 4 de la US2 sin servidor.
+
+### D7. PWA y modo sin conexión
+
+- **Decision**: `@vite-pwa/astro` (Workbox): precache del "app shell" (CSS, JS, íconos, portada,
+  lista de torneos) y estrategia *network-first* para las páginas HTML (cae a caché sin
+  conexión). Manifest en español con íconos "maskable". Página `/instalar/` con instrucciones
+  para Android e iOS.
+- **Rationale**: FR-019/FR-020 y principio IV. El código no usa APIs exclusivas del navegador, así
+  que es compatible con Capacitor en el futuro.
+
+### D8. Archivos de Notion (logos, PDF)
+
+- **Decision**: el build descarga las imágenes y PDF a `public/media/` con nombre por hash del
+  contenido y los optimiza (imágenes a WebP con un ancho máximo).
+- **Rationale**: las URLs de Notion caducan; además así funcionan sin conexión y pesan menos.
+
+### D9. Hosting y CI/CD: GitHub Pages + GitHub Actions
+
+- **Decision**: workflow `deploy.yml` con disparadores `schedule` (cada 30 min),
+  `workflow_dispatch` (actualización manual) y `push` a `main`. Pasos: instalar → typecheck/lint/test
+  → `fetch-data` → `astro build` → desplegar con `actions/deploy-pages`. Si `fetch-data` falla, el
+  job falla y GitHub Pages conserva el despliegue anterior.
+- **Rationale**: gratis con repo público; el token vive como secreto `NOTION_TOKEN`.
+- **Riesgos**:
+  - El cron de GitHub puede retrasarse unos minutos; cada 30 min deja margen para SC-004 (≤ 60 min).
+  - GitHub **desactiva los workflows programados tras 60 días sin actividad** en el repo.
+    Mitigación: un paso que mantiene el workflow activo vía la API (`gh workflow enable`)
+    ejecutado por el propio workflow, documentado en el quickstart.
+- **Alternatives considered**: Cloudflare Pages / Netlify (también gratis; se descarta por tener
+  todo en GitHub con un solo proveedor y sin límites de minutos de build relevantes).
+
+### D10. Avisos a administradores ante datos inválidos
+
+- **Decision**: el script genera un reporte de validación. Si hay torneos con errores: se publica
+  el resto, el torneo afectado usa sus datos del último snapshot publicado (si existe) y el
+  workflow crea o actualiza un *issue* de GitHub "⚠️ Problemas de datos en Notion" con el detalle
+  (con `GITHUB_TOKEN`; GitHub notifica por correo). Cuando se corrige, el issue se cierra.
+- **Rationale**: aviso gratuito y automático (FR-005, edge case de datos inválidos).
+
+### D11. Pruebas
+
+- **Decision**: Vitest para el mapeo y las transformaciones, con fixtures JSON grabadas de Notion
+  (sin red). Playwright para pruebas *smoke* a 360 px y 1280 px de las rutas principales sobre un
+  snapshot de fixture (sin scroll horizontal, contenido clave visible). Lighthouse CI opcional
+  manual.
+- **Rationale**: la constitución exige pruebas de la capa de datos; Playwright se justifica por
+  SC-005/FR-017 (responsive verificable).
+
+### D12. Runtime y calidad
+
+- **Decision**: Node.js 24 LTS, npm, ESLint + Prettier, `astro check` para typecheck.
+
+### D13. Slugs y URLs
+
+- **Decision**: slug a partir del nombre del torneo/equipo normalizado (sin tildes ni emojis,
+  minúsculas, guiones); si hay colisión se añade un sufijo. Base path del sitio `/<repo>/`.
+- **Rationale**: URLs legibles para compartir por WhatsApp (FR-021). Si un torneo se renombra, el
+  enlace viejo cae en la página 404 con enlace a la lista de torneos (edge case aceptado).
+
+## Pendientes para el spike (primera tarea de implementación)
+
+1. Confirmar que la API oficial devuelve los valores de fórmulas/rollups de Equipos y Jugadores.
+2. Confirmar que el id de colección del sitio publicado sirve como id de base en la API oficial.
+3. Recorrer los 12 torneos y completar los alias de [notion-mapping](./contracts/notion-mapping.md).
+4. Confirmar qué páginas deben compartirse con la integración (se espera: "Deporte Comunitario" y
+   "Administración Deporte Comunitario").

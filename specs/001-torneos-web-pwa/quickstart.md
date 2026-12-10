@@ -1,0 +1,60 @@
+# Quickstart: validar el sitio de torneos
+
+Guía para configurar y comprobar de punta a punta que la feature funciona. Los comandos `npm`
+existirán tras la implementación (ver `tasks.md`).
+
+## 1. Prerrequisitos (una sola vez)
+
+1. **Integración de Notion** (requiere ser admin del espacio):
+   1. Ir a https://www.notion.so/profile/integrations → *Nueva integración* → tipo **Interna**,
+      nombre "Sitio Torneos", espacio "Deporte Comunitario".
+   2. Capacidades: solo **Leer contenido** (sin insertar ni actualizar; sin información de
+      usuarios).
+   3. Copiar el *Internal Integration Secret* (`ntn_…`).
+   4. En Notion, abrir **"Deporte Comunitario"** → `•••` → *Conexiones* → agregar "Sitio Torneos".
+      Repetir en **"Administración Deporte Comunitario"** (allí viven las bases de origen).
+2. **GitHub**: repo público `inderpe-tournaments`; en *Settings → Secrets and variables →
+   Actions* crear el secreto `NOTION_TOKEN` con el valor copiado; en *Settings → Pages* elegir
+   *Source: GitHub Actions*.
+3. **Local**: Node.js 24 LTS. Crear `.env` (ignorado por git) con `NOTION_TOKEN=ntn_…`.
+
+## 2. Ejecutar localmente
+
+```bash
+npm install
+npm run fetch-data      # Notion → src/data/snapshot.json + public/media/ (+ reporte de validación)
+npm run dev             # http://localhost:4321/inderpe-tournaments/
+npm run dev:fixture     # igual, pero con el snapshot de fixtures (sin token ni red)
+```
+
+## 3. Verificaciones automáticas
+
+```bash
+npm run check           # typecheck (astro check) + lint
+npm test                # Vitest: mapeo y transformaciones con fixtures
+npm run test:e2e        # Playwright: rutas clave a 360 px y 1280 px sobre fixtures
+npm run build           # build completo (requiere snapshot)
+```
+
+Esperado: todo en verde; `npm test` cubre los casos de [notion-mapping](./contracts/notion-mapping.md)
+(propiedad faltante → warning/error, W, partido sin hora, empates).
+
+## 4. Escenarios manuales de aceptación
+
+| # | Escenario | Resultado esperado |
+|---|---|---|
+| 1 | Abrir `/torneos/torneo-veredal/` en un celular (o DevTools a 360 px) | Tablas de Grupos A, B y C idénticas a Notion; sin scroll horizontal de página (US1, SC-003, SC-005) |
+| 2 | Abrir `/` un día con partidos | Partidos de hoy por disciplina y hora (US2) |
+| 3 | Cambiar el resultado de un partido en Notion y lanzar *Actions → Deploy → Run workflow* | El cambio se ve en < 5 min (SC-004) |
+| 4 | Renombrar temporalmente `PTS` en un torneo de prueba y forzar el despliegue | Ese torneo muestra los datos anteriores con aviso; los demás se actualizan; se abre el issue "⚠️ Problemas de datos en Notion" (FR-005, D10) |
+| 5 | Instalar en Android (Chrome) e iPhone (Safari, siguiendo `/instalar/`), poner modo avión y abrir | Abre con los últimos datos y el aviso "Sin conexión" (US5, SC-006) |
+| 6 | Lighthouse móvil sobre `/` y una página de torneo | Performance y Accessibility ≥ 90 (constitución III) |
+| 7 | Buscar el token en el sitio publicado y en los logs del workflow | No aparece (constitución II) |
+
+## 5. Operación
+
+- **Actualización automática**: cada 30 min (cron). **Manual**: *Actions → Deploy → Run workflow*.
+- **Si algo falla en Notion**: revisar el issue "⚠️ Problemas de datos en Notion"; el detalle indica
+  torneo y propiedad.
+- **Workflow programado desactivado** (GitHub lo hace tras 60 días sin actividad): *Actions →
+  Deploy → Enable workflow*. El propio workflow intenta prevenirlo (research D9).
