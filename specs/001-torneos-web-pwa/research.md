@@ -47,8 +47,9 @@ un token real y se validan en la primera tarea de implementación.
      disciplinas → torneos → vistas enlazadas → **ids de las bases de origen**, el orden y los
      filtros de cada vista, el reglamento, el enlace de noticias y los patrocinadores.
   2. *Valores* con la API oficial (`@notionhq/client`, token de integración): consulta cada base de
-     origen por su id (el id de colección del sitio publicado coincide con el id de base de la
-     API oficial) y obtiene filas con fórmulas y rollups ya calculados.
+     origen por su id y obtiene filas con fórmulas y rollups ya calculados. **Verificado
+     2026-12-10**: el id de colección del sitio publicado es el **id del data source** en la API
+     oficial (`POST /v1/data_sources/{id}/query`), no el id de la base.
 - **Rationale**: es la única combinación que cumple a la vez SC-008 (un torneo nuevo aparece sin
   tocar el sitio, porque la portada pública es el "índice"), FR-004 (valores calculados por
   Notion) y "los administradores no cambian su forma de trabajar". La API oficial no soporta
@@ -68,8 +69,9 @@ un token real y se validan en la primera tarea de implementación.
 
 ### D2. API oficial: versión y límites
 
-- **Decision**: `@notionhq/client` en su última versión estable, con la versión de API vigente
-  (modelo *data sources*: base → `data_sources[0]` → `query`). Cola de peticiones con máximo 3
+- **Decision**: `@notionhq/client` en su última versión estable, con la versión de API
+  `2025-09-03` o posterior (modelo *data sources*), consultando directamente
+  `data_sources/{id de colección}/query`. Cola de peticiones con máximo 3
   req/s y reintentos con backoff ante 429/5xx.
 - **Rationale**: estimado de ~12 torneos × 4 bases × 1–2 páginas ≈ 100 peticiones (< 1 min).
 - **Riesgo**: las propiedades `relation` y `rollup` de una página pueden truncarse a 25
@@ -170,8 +172,9 @@ un token real y se validan en la primera tarea de implementación.
 
 ## Pendientes para el spike (primera tarea de implementación)
 
-1. Confirmar que la API oficial devuelve los valores de fórmulas/rollups de Equipos y Jugadores.
-2. Confirmar que el id de colección del sitio publicado sirve como id de base en la API oficial.
+1. ~~Confirmar que la API oficial devuelve fórmulas~~ ✅ verificado en Equipos (PJ, PG, GD, PTS,
+   JL, Grupo). Falta confirmar rollups de Jugadores (`Goles`).
+2. ~~Confirmar el id~~ ✅ id de colección = id de data source.
 3. Recorrer los 12 torneos y completar los alias de [notion-mapping](./contracts/notion-mapping.md).
-4. Confirmar qué páginas deben compartirse con la integración (se espera: "Deporte Comunitario" y
-   "Administración Deporte Comunitario").
+4. ✅ Conexión "Sitio Torneos" con acceso a "Deporte Comunitario" y "Administración Deporte
+   Comunitario" verificada.
