@@ -28,12 +28,12 @@ implementación y deben fallar primero.
 
 **Purpose**: Inicializar el proyecto Astro y las herramientas de calidad
 
-- [ ] T001 Inicializar el proyecto Astro (TypeScript strict, `output: 'static'`, `site` y `base: '/inderpe-tournaments/'`, `lang` es-CO) con versiones exactas fijadas en package.json y astro.config.mjs; `engines.node` = 24; agregar `.nvmrc`
-- [ ] T002 [P] Configurar Tailwind CSS (plugin de Vite) con tokens de color de marca, colores de tarjetas (amarilla/azul/roja) con contraste AA y tipografía base en src/styles/global.css
-- [ ] T003 [P] Configurar ESLint (incl. eslint-plugin-astro) y Prettier (incl. prettier-plugin-astro) en eslint.config.js y .prettierrc
-- [ ] T004 [P] Configurar Vitest (entorno node, alias `@/` → `src/`) en vitest.config.ts
-- [ ] T005 [P] Configurar Playwright (proyectos móvil 360×740 y escritorio 1280×800, servidor `astro preview` sobre el build con fixture) en playwright.config.ts
-- [ ] T006 Definir los scripts npm `dev`, `dev:fixture`, `fetch-data` (tsx scripts/fetch-data.ts), `build`, `preview`, `check` (astro check + eslint), `test`, `test:e2e` en package.json, y crear .env.example con `NOTION_TOKEN=`
+- [X] T001 Inicializar el proyecto Astro (TypeScript strict, `output: 'static'`, `site` y `base: '/inderpe-tournaments/'`, `lang` es-CO) con versiones exactas fijadas en package.json y astro.config.mjs; `engines.node` = 24; agregar `.nvmrc`
+- [X] T002 [P] Configurar Tailwind CSS (plugin de Vite) con tokens de color de marca, colores de tarjetas (amarilla/azul/roja) con contraste AA y tipografía base en src/styles/global.css
+- [X] T003 [P] Configurar ESLint (incl. eslint-plugin-astro) y Prettier (incl. prettier-plugin-astro) en eslint.config.js y .prettierrc
+- [X] T004 [P] Configurar Vitest (entorno node, alias `@/` → `src/`) en vitest.config.ts
+- [X] T005 [P] Configurar Playwright (proyectos móvil 360×740 y escritorio 1280×800, servidor `astro preview` sobre el build con fixture) en playwright.config.ts
+- [X] T006 Definir los scripts npm `dev`, `dev:fixture`, `fetch-data` (tsx scripts/fetch-data.ts), `build`, `preview`, `check` (astro check + eslint), `test`, `test:e2e` en package.json, y crear .env.example con `NOTION_TOKEN=`
 
 ---
 

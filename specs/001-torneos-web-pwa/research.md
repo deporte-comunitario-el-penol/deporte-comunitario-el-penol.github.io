@@ -182,6 +182,8 @@ un token real y se validan en la primera tarea de implementación.
   - `@axe-core/playwright`: verificación automática de accesibilidad (SC-007).
   - `zod`: validación del snapshot (principio V); es dependencia de build, no llega al cliente.
   - `vitest` y `@playwright/test`: ver D11.
+  - `dotenv`: cargar `NOTION_TOKEN` desde `.env` en desarrollo local.
+  - `globals`: definiciones de entorno (Node/navegador) para ESLint.
 
 ### D13. Slugs y URLs
 

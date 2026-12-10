@@ -1,0 +1,67 @@
+@import 'tailwindcss';
+
+/*
+ * Tokens de diseño. Contraste verificado WCAG AA sobre sus fondos.
+ * Modo oscuro automático según la preferencia del sistema.
+ */
+@theme {
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --color-brand-50: #eefbf3;
+  --color-brand-100: #d6f5e1;
+  --color-brand-600: #15803d;
+  --color-brand-700: #166534;
+  --color-brand-800: #14532d;
+
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+
+  /* Tarjetas: fondo + texto con contraste AA */
+  --color-card-yellow: #facc15;
+  --color-card-yellow-ink: #422006;
+  --color-card-blue: #1d4ed8;
+  --color-card-blue-ink: #ffffff;
+  --color-card-red: #b91c1c;
+  --color-card-red-ink: #ffffff;
+}
+
+:root {
+  color-scheme: light dark;
+  --surface: #ffffff;
+  --surface-2: #f4f6f5;
+  --ink: #111827;
+  --ink-muted: #4b5563;
+  --line: #e5e7eb;
+  --accent: #15803d;
+  --accent-ink: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #0f1412;
+    --surface-2: #18201c;
+    --ink: #f3f4f6;
+    --ink-muted: #a7b0ab;
+    --line: #2a332e;
+    --accent: #4ade80;
+    --accent-ink: #052e16;
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-surface text-ink font-sans antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+}

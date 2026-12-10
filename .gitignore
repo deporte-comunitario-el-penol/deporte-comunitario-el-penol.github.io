@@ -6,3 +6,10 @@ dist/
 .astro/
 src/data/snapshot.json
 public/media/
+public/data/
+data-report.json
+playwright-report/
+test-results/
+coverage/
+*.log
+.DS_Store
