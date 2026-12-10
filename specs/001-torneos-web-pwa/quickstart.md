@@ -5,14 +5,16 @@ existirán tras la implementación (ver `tasks.md`).
 
 ## 1. Prerrequisitos (una sola vez)
 
-1. **Integración de Notion** (requiere ser admin del espacio):
-   1. Ir a https://www.notion.so/profile/integrations → *Nueva integración* → tipo **Interna**,
-      nombre "Sitio Torneos", espacio "Deporte Comunitario".
-   2. Capacidades: solo **Leer contenido** (sin insertar ni actualizar; sin información de
+1. **Conexión interna de Notion** (antes "integración"; requiere ser *Workspace Owner*):
+   1. Ir a https://app.notion.com/developers/connections (con el espacio correcto seleccionado)
+      → pestaña *Developer connections* → **New connection** → nombre "Sitio Torneos",
+      *Authentication method*: **API token** → *Create connection*.
+   2. Pestaña *Configuration*: dejar solo **Read content** (sin update/insert ni información de
       usuarios).
-   3. Copiar el *Internal Integration Secret* (`ntn_…`).
-   4. En Notion, abrir **"Deporte Comunitario"** → `•••` → *Conexiones* → agregar "Sitio Torneos".
-      Repetir en **"Administración Deporte Comunitario"** (allí viven las bases de origen).
+   3. Pestaña *Configuration*: *Show* y copiar el API token.
+   4. Pestaña *Content access* → *Edit access* → seleccionar **"Deporte Comunitario"** y
+      **"Administración Deporte Comunitario"** (allí viven las bases de origen). Alternativa: en
+      cada página `•••` → *Connections* → *+ Add connection*.
 2. **GitHub**: repo público `inderpe-tournaments`; en *Settings → Secrets and variables →
    Actions* crear el secreto `NOTION_TOKEN` con el valor copiado; en *Settings → Pages* elegir
    *Source: GitHub Actions*.
