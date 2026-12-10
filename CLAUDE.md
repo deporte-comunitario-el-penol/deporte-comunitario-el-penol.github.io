@@ -31,7 +31,8 @@ planear o implementar cualquier cosa.
      sin token): portada → disciplinas → torneos → ids de las bases de origen y orden de las vistas.
   2. *Valores* con la API oficial (`@notionhq/client`, secreto `NOTION_TOKEN`), porque solo ella
      devuelve fórmulas/rollups calculados. La API oficial no soporta vistas enlazadas; por eso
-     existe el paso 1.
+     existe el paso 1. El id de colección del sitio publicado es el **id del data source**
+     (`POST /v1/data_sources/{id}/query`, API `2025-09-03`+), no el id de la base.
   El navegador nunca habla con Notion (además, Notion no permite CORS).
 - Las páginas públicas de torneo solo tienen **vistas enlazadas**; las bases de origen viven en
   otra página raíz, "Administración Deporte Comunitario". La integración debe compartirse con
