@@ -16,7 +16,7 @@ un token real y se validan en la primera tarea de implementación.
      pública): contiene una página por torneo (p. ej. "V001 26/10/26 Torneo Veredal Fútbol") con
      las **bases de datos de origen**. También contiene torneos antiguos.
 2. **Portada.** Una `column_list` superior con callouts por disciplina ("Fútbol", "Fútbol 8",
-   "Fútbol de salón", "Fútbol 7") que enlazan a las páginas de torneos (12 torneos hoy). Luego
+   "Fútbol de salón", "Fútbol 7") que enlazan a las páginas de torneos (11 torneos hoy). Luego
    "Noticias 📰" (hoy: un texto y un bookmark a Facebook "Fuerza Deportiva El Peñol"; puede
    recibir imágenes u otro contenido), "Programación de hoy" (vistas enlazadas filtradas por
    fecha) y "Patrocina" (imágenes en columnas). El contenido de estas secciones cambia libremente.
@@ -32,7 +32,7 @@ un token real y se validan en la primera tarea de implementación.
      `Equipo` (relation), `Partido` (relation), `Pagada` (checkbox, interno, NO se publica).
    - Los nombres de bases varían entre torneos ("V001 Programación Veredal Fútbol"); los
      nombres de propiedades parecen consistentes porque los torneos se duplican de una plantilla
-     **[VERIFICAR EN SPIKE en los 12 torneos]**.
+     **[VERIFICAR EN SPIKE en los 11 torneos]**.
 4. **La vista "Tabla de posiciones"** ordena por `PTS ↓, GD ↓, GF ↓, GC ↓, JL ↑` y filtra por grupo.
 5. **El endpoint público del sitio publicado** (`<sitio>.notion.site/api/v3`) entrega estructura,
    vistas (orden/filtros) e ids de colecciones sin autenticación, pero **no** entrega valores
@@ -83,7 +83,7 @@ un token real y se validan en la primera tarea de implementación.
   `2025-09-03` o posterior (modelo *data sources*), consultando directamente
   `data_sources/{id de colección}/query`. Cola de peticiones con máximo 3
   req/s y reintentos con backoff ante 429/5xx.
-- **Rationale**: estimado de ~12 torneos × 4 bases × 1–2 páginas ≈ 100 peticiones (< 1 min).
+- **Rationale**: estimado de ~11 torneos × 4 bases × 1–2 páginas ≈ 100 peticiones (< 1 min).
 - **Riesgo**: las propiedades `relation` y `rollup` de una página pueden truncarse a 25
   elementos. Solo usamos relaciones de un elemento (equipo de un partido/jugador/tarjeta) y
   fórmulas numéricas, así que no aplica **[VERIFICAR EN SPIKE]**.
@@ -237,7 +237,7 @@ un token real y se validan en la primera tarea de implementación.
 
 - ✅ El endpoint del sitio publicado responde desde Node con el User-Agent honesto del proyecto;
   no se necesita el plan B de D1.
-- ✅ Las 12 páginas de torneo y todas sus bases son accesibles con la API oficial; el rollup
+- ✅ Las 11 páginas de torneo y todas sus bases son accesibles con la API oficial; el rollup
   `Goles` trae valor numérico; ids de propiedad coinciden entre ambas APIs.
 - ⚠️ 3 torneos comparten bases (F7001) → D4 revisada (espejo de vistas).
 - ⚠️ Variantes de nombres: arquero (`Es arquero`/`Es arquera`/`Es portero`/`Es Portera`), fecha
@@ -256,7 +256,7 @@ un token real y se validan en la primera tarea de implementación.
 1. ~~Confirmar que la API oficial devuelve fórmulas~~ ✅ verificado en Equipos (PJ, PG, GD, PTS,
    JL, Grupo). Falta confirmar rollups de Jugadores (`Goles`).
 2. ~~Confirmar el id~~ ✅ id de colección = id de data source.
-3. Recorrer los 12 torneos y completar los alias de [notion-mapping](./contracts/notion-mapping.md);
+3. Recorrer los 11 torneos y completar los alias de [notion-mapping](./contracts/notion-mapping.md);
    inventariar los tipos de bloque usados en la portada y en las páginas de torneos.
 5. Confirmar que el endpoint del sitio publicado responde desde Node con el User-Agent del
    proyecto (D1, riesgo verificado); si no, activar el plan B de D1.

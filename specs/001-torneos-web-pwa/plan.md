@@ -43,7 +43,7 @@ JS de cliente ≤ 100 KB comprimido por página
 **Constraints**: costo 0; sin servidor; token solo en el CI; datos ≤ 60 min de retraso; funciona
 sin conexión con los últimos datos; límite de la API de Notion de ~3 req/s
 
-**Scale/Scope**: ~12 torneos activos, ~20 equipos y ~60 partidos por torneo, ~10 rutas tipo
+**Scale/Scope**: ~11 torneos activos, ~20 equipos y ~60 partidos por torneo, ~10 rutas tipo
 (≈ 200 páginas generadas); cientos de visitantes por día del municipio
 
 ## Constitution Check

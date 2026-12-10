@@ -2,7 +2,7 @@
 
 Acuerdo con los administradores de Notion: **qué debe existir en Notion para que el sitio lo
 muestre**. Los nombres se comparan sin distinguir mayúsculas, tildes, emojis ni espacios
-sobrantes. La lista de alias se completa en el spike con los 12 torneos (research, pendientes).
+sobrantes. La lista de alias se completa en el spike con los 11 torneos (research, pendientes).
 
 ## Descubrimiento (página pública "Deporte Comunitario")
 
