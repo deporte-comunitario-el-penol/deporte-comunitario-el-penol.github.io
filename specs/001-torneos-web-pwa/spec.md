@@ -193,7 +193,7 @@ del torneo.
   ven completos al tocar o en pantallas grandes.
 - Se quita un torneo de la portada de Notion: desaparece del sitio (lista, portada, sus
   páginas) en la siguiente actualización, aunque antes hubiera tenido errores; quien abra un
-  enlace viejo ve "Torneo no encontrado" con enlace a la lista de torneos.
+  enlace viejo ve "Página no encontrada" con enlace a la lista de torneos.
 - Una disciplina se queda sin torneos: deja de mostrarse. Aparece una disciplina nueva en la
   portada de Notion: se muestra con su nombre tal cual.
 - Se agrega o quita un grupo, o una sección (p. ej. Tarjetas) en un torneo: las pestañas y
@@ -213,12 +213,13 @@ del torneo.
   "Deporte Comunitario" y NO DEBE modificar nada en Notion.
 - **FR-002**: El sistema DEBE actualizar los datos publicados automáticamente al menos cada
   60 minutos, y permitir a un administrador forzar una actualización inmediata.
-- **FR-003**: Cada página DEBE mostrar la fecha y hora de la última actualización de datos.
+- **FR-003**: Cada página DEBE mostrar la fecha y hora de la última actualización de datos (en
+  las páginas de un torneo, la fecha de los datos de ese torneo).
 - **FR-004**: Los valores calculados en Notion (PJ, PG, PE, PP, GF, GC, DG, PTS, goles,
   goles recibidos, número de tarjetas) DEBEN mostrarse exactamente como los calcula Notion, y el
   orden de las tablas DEBE coincidir con el orden definido en Notion.
-- **FR-005**: Un torneo nuevo, eliminado o con datos inválidos NO DEBE impedir que los demás
-  torneos se publiquen correctamente.
+- **FR-005**: Un torneo con datos inválidos NO DEBE impedir que los demás torneos se publiquen
+  correctamente (las altas y bajas se rigen por FR-024).
 - **FR-006**: Se muestran todos los torneos que aparecen enlazados en la portada de Notion. El
   sitio NO DEBE incluir torneos finalizados ni un histórico de temporadas anteriores.
 
@@ -302,7 +303,8 @@ del torneo.
 
 - **SC-001**: Un usuario encuentra la tabla de posiciones de un torneo en máximo 2 toques desde
   la portada y en menos de 10 segundos.
-- **SC-002**: En un celular de gama media con conexión 4G, la portada y cualquier página de
+- **SC-002**: En un celular de gama media con conexión 4G (referencia: perfil móvil por defecto
+  de Lighthouse, con CPU y red limitadas), la portada y cualquier página de
   torneo se muestran en menos de 2 segundos.
 - **SC-003**: El 100 % de los valores de posiciones, resultados y estadísticas coinciden con
   Notion después de cada actualización (verificado en 3 torneos de muestra).

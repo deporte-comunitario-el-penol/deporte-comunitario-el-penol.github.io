@@ -48,7 +48,7 @@ Esperado: todo en verde; `npm test` cubre los casos de [notion-mapping](./contra
 | 1 | Abrir `/torneos/torneo-veredal/` en un celular (o DevTools a 360 px) | Tablas de Grupos A, B y C idénticas a Notion; sin scroll horizontal de página (US1, SC-003, SC-005) |
 | 2 | Abrir `/` un día con partidos | Partidos de hoy por disciplina y hora (US2) |
 | 3 | Cambiar el resultado de un partido en Notion y lanzar *Actions → Deploy → Run workflow* | El cambio se ve en < 5 min (SC-004) |
-| 4 | Renombrar temporalmente `PTS` en un torneo de prueba y forzar el despliegue | Ese torneo muestra los datos anteriores con aviso; los demás se actualizan; se abre el issue "⚠️ Problemas de datos en Notion" (FR-005, D10) |
+| 4 | Datos inválidos: se verifica con el fixture de "propiedad faltante" (`npm test`, T008/T019). En producción, solo con un cambio reversible y avisado a los administradores (p. ej. renombrar `JL`, que es opcional, durante una ejecución manual) | Con el fixture: el torneo queda `stale` y los demás se publican. En producción: aparece el warning en el issue "⚠️ Problemas de datos en Notion" y el sitio sigue normal (FR-005, D10) |
 | 5 | Instalar en Android (Chrome) e iPhone (Safari, siguiendo `/instalar/`), poner modo avión y abrir | Abre con los últimos datos y el aviso "Sin conexión" (US5, SC-006) |
 | 6 | Lighthouse móvil sobre `/` y una página de torneo | Performance y Accessibility ≥ 90 (constitución III) |
 | 7 | Buscar el token en el sitio publicado y en los logs del workflow | No aparece (constitución II) |

@@ -13,7 +13,7 @@ sobrantes. La lista de alias se completa en el spike con los 12 torneos (researc
 | Información del torneo | Bloques de la página del torneo que no son estructurales (vistas enlazadas, encabezados "Grupo X", archivo de reglamento, separadores sueltos) |
 | Reglamento | Primer bloque de archivo PDF en la página del torneo |
 | Bases del torneo | Ids de colección de las vistas enlazadas de la página del torneo (y de sus subpáginas) |
-| Grupos | Encabezados "Grupo X" seguidos de una vista "Tabla de posiciones" (orden y filtro de la vista) |
+| Grupos | La pertenencia sale **solo** de la propiedad `Grupo` de Equipos. De las vistas "Tabla de posiciones" se toma únicamente el orden (`sort`) de la primera encontrada; los encabezados "Grupo X" no definen grupos (research D4) |
 
 ## Clasificación de bases (por propiedades presentes)
 

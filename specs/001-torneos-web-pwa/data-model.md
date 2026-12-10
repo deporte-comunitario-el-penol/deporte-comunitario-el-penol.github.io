@@ -11,6 +11,7 @@ estructuras de Notion. El formato serializado es el *snapshot* descrito en
 Snapshot
  ├── meta (generatedAt, sourceVersion, issues[])
  ├── home (sections[] ─→ ContentBlock[])
+ ├── disciplines[] ─→ Tournament (slugs)
  └── tournaments[] ──┬── groups[] ── standings[] ─→ Team
                      ├── info: ContentSection | null
                      ├── teams[]
@@ -21,12 +22,12 @@ Snapshot
 
 ## Entidades
 
-### Discipline (enumeración)
+### Discipline
 
-`"futbol" | "futbol-salon" | "futbol-7" | "futbol-8"` con su etiqueta visible ("Fútbol",
-"Fútbol de salón", "Fútbol 7", "Fútbol 8"). Se obtiene del callout de la portada donde aparece el
-torneo. Un callout con un título desconocido genera una disciplina nueva con slug derivado (no
-rompe el build).
+Entidad **abierta** (no es una enumeración cerrada, FR-024): `slug` (string, único), `label`
+(texto del callout de la portada, p. ej. "Fútbol de salón") y `tournaments` (slugs, en el orden de
+la portada). Se obtiene de los callouts de la portada. Hoy existen "Fútbol", "Fútbol 8", "Fútbol
+de salón" y "Fútbol 7", pero pueden aparecer otras. Una disciplina sin torneos no se publica.
 
 ### Tournament
 
@@ -35,7 +36,7 @@ rompe el build).
 | id | string | id de la página pública del torneo en Notion |
 | slug | string | único en el snapshot; ver research D13 |
 | name | string | título de la página, sin espacios sobrantes |
-| discipline | Discipline | requerido |
+| discipline | string | `Discipline.slug`; requerido |
 | regulationUrl | string \| null | ruta local al PDF descargado |
 | info | ContentSection \| null | contenido libre de la página del torneo (bloque "Información"); `null` si no hay |
 | status | `"ok" \| "stale" \| "empty"` | `stale` = datos del snapshot anterior por error de validación; `empty` = sin equipos ni partidos |
@@ -69,14 +70,15 @@ error de validación del torneo.
 |---|---|---|
 | id | string | id de la fila |
 | homeTeamId / awayTeamId | string \| null | relación `Equipo 1` / `Equipo 2`; `null` si falta (se muestra "Por definir") |
-| kickoff | `{ date: "YYYY-MM-DD", time: "HH:mm" \| null }` | en hora de Bogotá; `time = null` → "Hora por confirmar" |
+| kickoff | `{ date: "YYYY-MM-DD", time: "HH:mm" \| null } \| null` | en hora de Bogotá; `time = null` → "Hora por confirmar"; `kickoff = null` → "Fecha por confirmar" |
 | phase | string \| null | `Fase del torneo` |
 | status | `"scheduled" \| "played"` | `played` si `Jugado` está marcado |
 | homeGoals / awayGoals | int \| null | solo con `status = played` |
 | walkover | `"home" \| "away" \| null` | `Por W Equipo 1/2` |
 
 Transición de estado: `scheduled → played` cuando se marca `Jugado` en Notion (la app no escribe).
-Un partido sin fecha se excluye de "hoy" y se lista al final como "Fecha por confirmar".
+Un partido con `kickoff = null` se excluye de "hoy" y de los próximos, y se lista al final
+de la programación como "Fecha por confirmar".
 
 ### Player
 

@@ -63,6 +63,15 @@ un token real y se validan en la primera tarea de implementación.
   - *Solo endpoint público + recalcular fórmulas*: duplica la lógica de Notion (riesgo de
     diferencias, viola FR-004).
   - *Pedir a los admins una base "Configuración"*: cambia su flujo de trabajo.
+- **Riesgo verificado durante la exploración**: el endpoint respondió **403** a un cliente que no
+  era curl (urllib de Python). El spike (T007) DEBE confirmar que responde desde Node con un
+  User-Agent honesto del proyecto, **sin** imitar a un navegador ni a curl.
+- **Plan B (si el endpoint bloquea al cliente del proyecto)**: descubrir con la API oficial
+  desde "Administración Deporte Comunitario" (páginas de torneo → `child_database` → data
+  sources) y mantener `notion.overrides.json` con la relación entre cada torneo publicado y su
+  página de administración (y su disciplina). Un torneo nuevo sin relacionar abre un issue
+  (D10). Esto degrada SC-008 a "un cambio de una línea en el archivo de overrides", lo que
+  requeriría enmendar la spec.
 - **Mitigación del riesgo del endpoint no oficial**: el descubrimiento produce un *manifiesto*
   (`torneo → ids de bases + orden de vistas`). Si falla, se reutiliza el manifiesto del último
   despliegue exitoso (publicado en el sitio) y se emite una alerta. Se permite un archivo opcional
@@ -91,9 +100,11 @@ un token real y se validan en la primera tarea de implementación.
 
 ### D4. Orden de tablas
 
-- **Decision**: aplicar en el build el `sort` de la vista enlazada correspondiente (obtenido en el
-  descubrimiento) sobre los valores oficiales; agrupar las posiciones por la propiedad `Grupo`.
-  Si la vista no está disponible, usar el orden por defecto `PTS ↓, GD ↓, GF ↓, GC ↓, JL ↑`.
+- **Decision**: la pertenencia de cada equipo a un grupo sale **únicamente** de la propiedad
+  `Grupo` (`Team.group`). Las vistas "Tabla de posiciones" solo aportan el **orden** (`sort`),
+  tomado de la primera vista de posiciones encontrada en la página del torneo; los encabezados
+  "Grupo X" no definen grupos. Si no hay vista, se usa el orden por defecto
+  `PTS ↓, GD ↓, GF ↓, GC ↓, JL ↑`.
 - **Rationale**: la API oficial no expone el orden de las vistas; así respetamos FR-004.
 
 ### D5. Framework y estilos: Astro (estático) + TypeScript strict + Tailwind CSS
@@ -108,9 +119,11 @@ un token real y se validan en la primera tarea de implementación.
 
 ### D6. "Programación de hoy" correcta aunque el build sea de ayer
 
-- **Decision**: el build embebe en la portada los partidos desde ayer hasta 14 días adelante; un
-  script pequeño en el cliente calcula "hoy" con la zona `America/Bogota` y muestra los de hoy o,
-  si no hay, los próximos 10. Sin JS se muestran los partidos de la fecha del build.
+- **Decision**: el build embebe en la portada dos listas: (a) los partidos desde ayer hasta 14
+  días adelante, para calcular "hoy", y (b) los **10 próximos partidos pendientes sin límite de
+  fecha**, para cuando no haya partidos hoy (p. ej. un receso entre rondas). Un script pequeño
+  en el cliente calcula "hoy" con la zona `America/Bogota`. Sin JS se muestran los partidos de
+  la fecha del build.
 - **Rationale**: cumple el escenario 4 de la US2 sin servidor.
 
 ### D7. PWA y modo sin conexión
@@ -163,6 +176,12 @@ un token real y se validan en la primera tarea de implementación.
 ### D12. Runtime y calidad
 
 - **Decision**: Node.js 24 LTS, npm, ESLint + Prettier, `astro check` para typecheck.
+- **Dependencias de desarrollo** (justificación exigida por la constitución, principio VI):
+  - `tsx`: ejecutar `scripts/*.ts` (fetch-data, spike) sin paso de compilación.
+  - `eslint-plugin-astro` y `prettier-plugin-astro`: lint y formato de archivos `.astro`.
+  - `@axe-core/playwright`: verificación automática de accesibilidad (SC-007).
+  - `zod`: validación del snapshot (principio V); es dependencia de build, no llega al cliente.
+  - `vitest` y `@playwright/test`: ver D11.
 
 ### D13. Slugs y URLs
 
@@ -200,5 +219,7 @@ un token real y se validan en la primera tarea de implementación.
 2. ~~Confirmar el id~~ ✅ id de colección = id de data source.
 3. Recorrer los 12 torneos y completar los alias de [notion-mapping](./contracts/notion-mapping.md);
    inventariar los tipos de bloque usados en la portada y en las páginas de torneos.
+5. Confirmar que el endpoint del sitio publicado responde desde Node con el User-Agent del
+   proyecto (D1, riesgo verificado); si no, activar el plan B de D1.
 4. ✅ Conexión "Sitio Torneos" con acceso a "Deporte Comunitario" y "Administración Deporte
    Comunitario" verificada.

@@ -45,23 +45,23 @@ implementación y deben fallar primero.
 
 ### Spike y fixtures
 
-- [ ] T007 Escribir el script de spike scripts/spike-survey.ts que, con `NOTION_TOKEN`, recorra los 12 torneos de la portada pública (endpoint del sitio publicado) y consulte cada data source con la API oficial; debe imprimir por torneo las bases encontradas, su tipo según contracts/notion-mapping.md y las propiedades con su tipo, y confirmar que el rollup `Goles` de Jugadores trae valor (research.md, pendientes 1 y 3)
+- [ ] T007 Escribir el script de spike scripts/spike-survey.ts que, con `NOTION_TOKEN`, recorra los 12 torneos de la portada pública (endpoint del sitio publicado) y consulte cada data source con la API oficial; debe imprimir por torneo las bases encontradas, su tipo según contracts/notion-mapping.md y las propiedades con su tipo, y confirmar que el rollup `Goles` de Jugadores trae valor. Además, verificar que el endpoint público responde 200 desde Node con el User-Agent del proyecto, sin imitar a un navegador ni a curl; si no responde, documentar el resultado y activar el plan B de research D1 (research.md, pendientes 1, 3 y 5)
 - [ ] T008 Ejecutar el spike, guardar respuestas reales recortadas (portada, 1 torneo con grupos, 1 sin grupos, 1 con una propiedad faltante simulada) en tests/fixtures/notion/, y actualizar alias y hallazgos en specs/001-torneos-web-pwa/contracts/notion-mapping.md y research.md
 
 ### Dominio y utilidades
 
-- [ ] T009 [P] Definir los esquemas Zod del snapshot y exportar los tipos inferidos en src/lib/domain/schema.ts. Debe cubrir todas las entidades y campos de data-model.md, incluidos los campos restringidos `Tournament.status`, `Tournament.sections`, `Group.name`, `StandingRow.*` (enteros), `Team.cards`, `Match.kickoff`, `Match.status`, `Match.walkover`, `Player.goals`, `Player.goalsConceded`, `Card.type`, `SnapshotMeta.schemaVersion`, `Tournament.info`, `HomeContent.sections`, `ContentSection.kind`, `ContentSection.blocks` (≥ 1) y la unión `ContentBlock`, según la forma de contracts/snapshot.md
+- [ ] T009 [P] Definir los esquemas Zod del snapshot y exportar los tipos inferidos en src/lib/domain/schema.ts. Debe cubrir todas las entidades y campos de data-model.md, incluidos los campos restringidos `Tournament.status`, `Tournament.sections`, `Group.name`, `StandingRow.*` (enteros), `Team.cards`, `Match.kickoff`, `Match.status`, `Match.walkover`, `Player.goals`, `Player.goalsConceded`, `Card.type`, `SnapshotMeta.schemaVersion`, `Tournament.info`, `HomeContent.sections`, `ContentSection.kind`, `ContentSection.blocks` (≥ 1), `ContentSection.slug` (único en la página), `ContentSection.title` (anulable), la unión `ContentBlock`, `SnapshotMeta.issues` (severidad `error | warning`) y `Discipline.slug` como entidad abierta, no enumeración cerrada (FR-024), según la forma de contracts/snapshot.md
 - [ ] T010 [P] Escribir pruebas de slugs (tildes, emojis, espacios, colisiones con sufijo) en tests/unit/slug.test.ts e implementar src/lib/slug.ts (`Tournament.slug` y `Team.slug` de data-model.md; research D13)
 - [ ] T011 [P] Escribir pruebas de formato de fechas (es-CO, `America/Bogota`, "sáb 6 dic · 9:00 p. m.", hora nula → "Hora por confirmar") en tests/unit/format.test.ts e implementar src/lib/format.ts (FR-018)
 
 ### Capa Notion
 
-- [ ] T012 [P] Implementar el cliente del sitio publicado (loadPageChunk, queryCollection, syncRecordValues; normalización de registros `value.value`; reintentos con backoff; User-Agent identificable del proyecto) en src/lib/notion/public-site.ts
+- [ ] T012 [P] Escribir pruebas de la normalización de registros (`value` y `value.value`; bloques, colecciones y vistas) con fixtures en tests/unit/public-site.test.ts e implementar el cliente del sitio publicado (loadPageChunk, queryCollection, syncRecordValues; normalización de registros `value.value`; reintentos con backoff; User-Agent identificable del proyecto) en src/lib/notion/public-site.ts
 - [ ] T013 [P] Implementar el cliente oficial con `@notionhq/client` (versión de API ≥ 2025-09-03, `dataSources.query` paginado por id de colección, cola de máx. 3 req/s, reintentos ante 429/5xx, token solo desde `process.env.NOTION_TOKEN` y nunca registrado en logs) en src/lib/notion/official.ts (research D2)
 - [ ] T014 [P] Escribir pruebas de clasificación de bases por propiedades presentes con fixtures en tests/unit/classify.test.ts e implementar src/lib/notion/classify.ts (contracts/notion-mapping.md, "Clasificación")
 - [ ] T015 [P] Escribir pruebas del mapeo de propiedades con alias, normalización de nombres (mayúsculas, tildes, emojis, espacios) y extracción de valores por tipo Notion (title, number, formula, rollup, checkbox, select, multi_select, relation, date), incluidas faltantes requeridas → error y opcionales → warning, en tests/unit/mapping.test.ts; implementar en src/lib/notion/mapping.ts y no leer nunca `Pagada` ni `Nota` (FR-023)
-- [ ] T016 Escribir pruebas del descubrimiento con fixtures (disciplinas desde los callouts de la primera `column_list`; torneos; ids de colecciones de las vistas enlazadas de la página y sus subpáginas; grupos "Grupo X" con su vista y `sort`; PDF de reglamento; secciones de contenido libre de la portada delimitadas por encabezados de nivel 1, excluyendo "Programación de hoy" y la `column_list` de disciplinas; bloques no estructurales de cada torneo como contenido "Información") en tests/unit/discover.test.ts. Incluir casos de altas y bajas: torneo agregado, torneo quitado, disciplina nueva, disciplina vacía, grupo agregado, sección nueva en la portada. Implementar src/lib/notion/discover.ts, que devuelve un manifiesto tipado con los bloques crudos de cada sección (research D1, D4, D15; FR-024)
-- [ ] T017 [P] Implementar la descarga de archivos de Notion a public/media/ con nombre por hash de contenido y conversión de imágenes a WebP con ancho máximo usando sharp, devolviendo rutas locales, en src/lib/notion/media.ts (research D8)
+- [ ] T016 Escribir pruebas del descubrimiento con fixtures (disciplinas desde los callouts de la primera `column_list`; torneos; ids de colecciones de las vistas enlazadas de la página y sus subpáginas; el `sort` de la primera vista "Tabla de posiciones" (no define grupos, research D4); PDF de reglamento; secciones de contenido libre de la portada delimitadas por encabezados de nivel 1, excluyendo "Programación de hoy" y la `column_list` de disciplinas; bloques no estructurales de cada torneo como contenido "Información") en tests/unit/discover.test.ts. Incluir casos de altas y bajas: torneo agregado, torneo quitado, disciplina nueva, disciplina vacía, grupo agregado, sección nueva en la portada. Implementar src/lib/notion/discover.ts, que devuelve un manifiesto tipado con los bloques crudos de cada sección (research D1, D4, D15; FR-024)
+- [ ] T017 [P] Escribir pruebas (con descarga simulada) del nombrado por hash, la deduplicación, la extensión según el tipo de archivo y la ruta local devuelta en tests/unit/media.test.ts, e implementar la descarga de archivos de Notion a public/media/ con nombre por hash de contenido y conversión de imágenes a WebP con ancho máximo usando sharp, devolviendo rutas locales, en src/lib/notion/media.ts (research D8)
 
 ### Ensamblado del snapshot
 
@@ -72,7 +72,7 @@ implementación y deben fallar primero.
   2. Descargar el snapshot y el manifiesto anteriores desde `<site>/data/snapshot.json`; si no existen, continuar sin ellos.
   3. Descubrir; si el descubrimiento falla, usar el manifiesto anterior y registrar un issue.
   4. Consultar cada data source.
-  5. Ensamblar y validar con Zod; aplicar el respaldo.
+  5. Ensamblar y validar con Zod; aplicar el respaldo. Para los torneos `stale`, descargar del sitio publicado sus archivos `/media/` (reglamento, imágenes de `info`) y copiarlos a public/media/ (contracts/snapshot.md, compatibilidad).
   6. Escribir src/data/snapshot.json, public/data/snapshot.json y un reporte data-report.json.
   7. Salir con código ≠ 0 si no se obtuvo ningún torneo.
 
@@ -81,7 +81,7 @@ implementación y deben fallar primero.
 
 ### UI base y despliegue
 
-- [ ] T022 Crear src/layouts/BaseLayout.astro con `<html lang="es-CO">`, metadatos, encabezado, navegación inferior fija en móvil (Hoy · Torneos · Instalar) y superior en escritorio, áreas táctiles ≥ 44 px, y el componente src/components/UpdatedAt.astro, que muestra "Actualizado: …" desde `SnapshotMeta.generatedAt` (FR-003)
+- [ ] T022 Crear src/layouts/BaseLayout.astro con `<html lang="es-CO">`, metadatos, encabezado, navegación inferior fija en móvil (Hoy · Torneos · Instalar) y superior en escritorio, áreas táctiles ≥ 44 px, y el componente src/components/UpdatedAt.astro, que muestra "Actualizado: …" desde `SnapshotMeta.generatedAt` o desde una fecha opcional que recibe (FR-003)
 - [ ] T023 [P] Crear la página "Página no encontrada" con enlace a la lista de torneos en src/pages/404.astro
 - [ ] T024 [P] Crear el workflow de CI .github/workflows/ci.yml para pull requests y push: npm ci, check, test, build con `SNAPSHOT=fixture` y test:e2e
 - [ ] T025 Crear el workflow de despliegue .github/workflows/deploy.yml. Disparadores: `schedule` cada 30 min, `workflow_dispatch` y push a `main`. Pasos: check y test; luego `fetch-data` con el secreto `NOTION_TOKEN`; luego build; luego upload-pages-artifact y deploy-pages, con permisos mínimos. Incluir un paso que mantenga activo el workflow programado (research D9)
@@ -103,11 +103,11 @@ implementación y deben fallar primero.
 
 ### Implementation for User Story 1
 
-- [ ] T028 [US1] Implementar src/lib/domain/standings.ts (agrupación por grupo, aplicación del `sort` de la vista sobre los valores oficiales de Notion, `StandingRow.position`) e integrarlo en src/lib/domain/build-tournament.ts (research D4; data-model.md `Group.standings`, `StandingRow.fairPlay` puede ser `null`)
-- [ ] T029 [P] [US1] Crear src/components/StandingsTable.astro: en móvil, columna de equipo fija con nombres largos recortados con puntos suspensivos y PJ, DG y PTS visibles; las columnas PG, PE, PP, GF y GC se desplazan dentro de la tabla. En escritorio, todas las columnas. `<table>` semántica con encabezados accesibles
+- [ ] T028 [US1] Implementar src/lib/domain/standings.ts (agrupación por `Team.group` de data-model.md, única fuente de grupos según research D4, aplicación del `sort` de la vista sobre los valores oficiales de Notion, `StandingRow.position`) e integrarlo en src/lib/domain/build-tournament.ts (research D4; data-model.md `Group.standings`, `StandingRow.fairPlay` puede ser `null`)
+- [ ] T029 [P] [US1] Crear src/components/StandingsTable.astro: en móvil, columna de equipo fija con nombres largos recortados con puntos suspensivos (nombre completo en `title` y en la ficha del equipo, T065) y PJ, DG y PTS visibles; las columnas PG, PE, PP, GF y GC se desplazan dentro de la tabla. En escritorio, todas las columnas. `<table>` semántica con encabezados accesibles
 - [ ] T030 [P] [US1] Crear src/components/TournamentTabs.astro con pestañas solo para las secciones presentes en `Tournament.sections`, en el orden de contracts/routes.md (FR-010)
 - [ ] T031 [US1] Crear src/pages/torneos/index.astro con los torneos agrupados por disciplina (`disciplines` del snapshot) y tarjetas táctiles por torneo
-- [ ] T032 [US1] Crear src/pages/torneos/[torneo]/index.astro con `getStaticPaths` desde el snapshot. La página muestra la sección Posiciones con una tabla por grupo, el aviso cuando `Tournament.status` es `stale` o `empty`, y "Aún no hay información publicada" en secciones vacías
+- [ ] T032 [US1] Crear src/pages/torneos/[torneo]/index.astro con `getStaticPaths` desde el snapshot. La página muestra la sección Posiciones con una tabla por grupo, `UpdatedAt` con `Tournament.updatedAt` (no la hora general), el aviso cuando `Tournament.status` es `stale` o `empty`, y "Aún no hay información publicada" en secciones vacías
 
 **Checkpoint**: US1 funciona sola; ya es un MVP desplegable
 
@@ -121,16 +121,16 @@ implementación y deben fallar primero.
 
 ### Tests for User Story 2
 
-- [ ] T033 [P] [US2] Escribir pruebas de partidos en tests/unit/matches.test.ts. Casos: `Match.kickoff` desde la fecha de Notion con zona de Bogotá y `time = null` sin hora; `Match.status` desde `Jugado`; `Match.homeGoals` y `Match.awayGoals` solo si se jugó; `Match.walkover` desde `Por W Equipo 1/2`; `Match.homeTeamId` y `Match.awayTeamId` nulos si falta la relación (data-model.md `Match`)
-- [ ] T034 [P] [US2] Escribir pruebas de la selección de "hoy" en tests/unit/today.test.ts: fecha actual en `America/Bogota` cerca de medianoche UTC; sin partidos hoy → máximo 10 próximos; partidos sin fecha excluidos (FR-007, FR-008)
+- [ ] T033 [P] [US2] Escribir pruebas de partidos en tests/unit/matches.test.ts. Casos: `Match.kickoff` desde la fecha de Notion con zona de Bogotá, `time = null` sin hora y `Match.kickoff = null` sin fecha; `Match.status` desde `Jugado`; `Match.homeGoals` y `Match.awayGoals` solo si se jugó; `Match.walkover` desde `Por W Equipo 1/2`; `Match.homeTeamId` y `Match.awayTeamId` nulos si falta la relación (data-model.md `Match`)
+- [ ] T034 [P] [US2] Escribir pruebas de la selección de "hoy" en tests/unit/today.test.ts: fecha actual en `America/Bogota` cerca de medianoche UTC; sin partidos hoy → los 10 próximos pendientes aunque estén a más de 14 días (receso); partidos sin fecha excluidos (FR-007, FR-008)
 - [ ] T035 [P] [US2] Escribir la prueba e2e tests/e2e/home.spec.ts con reloj simulado: partidos de hoy agrupados por disciplina y torneo, ordenados por hora; y mensaje "No hay partidos programados para hoy" más los próximos cuando corresponde
 
 ### Implementation for User Story 2
 
 - [ ] T036 [US2] Implementar src/lib/domain/matches.ts e integrarlo en src/lib/domain/build-tournament.ts (data-model.md `Match.*`)
 - [ ] T037 [P] [US2] Crear src/components/MatchCard.astro: hora o "Hora por confirmar", equipos ("Por definir" si son nulos), marcador si `played`, "W" si hay `walkover`, y fase
-- [ ] T038 [US2] Implementar la función pura de selección de "hoy" y próximos en src/scripts/today.ts. La isla del cliente lee los partidos embebidos (desde ayer hasta +14 días) y muestra u oculta las tarjetas renderizadas por el servidor, sin framework (research D6)
-- [ ] T039 [US2] Crear src/pages/index.astro: programación de hoy por disciplina y torneo con MatchCard, con los datos embebidos para la isla `today.ts`; sin JS muestra los partidos de la fecha del build. Incluir accesos a `/torneos/`
+- [ ] T038 [US2] Implementar la función pura de selección de "hoy" y próximos en src/scripts/today.ts. La isla del cliente lee las dos listas embebidas: partidos desde ayer hasta +14 días y los 10 próximos pendientes sin límite de fecha, y muestra u oculta las tarjetas renderizadas por el servidor, sin framework (research D6)
+- [ ] T039 [US2] Crear src/pages/index.astro: programación de hoy por disciplina y torneo con MatchCard, con las dos listas embebidas para la isla `today.ts` (research D6); sin JS muestra los partidos de la fecha del build. Incluir accesos a `/torneos/`
 
 **Checkpoint**: US1 y US2 funcionan de forma independiente
 
@@ -175,7 +175,7 @@ implementación y deben fallar primero.
 
 ### Implementation for User Story 4
 
-- [ ] T047 [US4] Implementar src/lib/domain/players.ts y src/lib/domain/cards.ts (con `Team.cards` desde los conteos opcionales; 0 si faltan) e integrarlos en src/lib/domain/build-tournament.ts
+- [ ] T047 [US4] Implementar src/lib/domain/players.ts y src/lib/domain/cards.ts según data-model.md: `Player.teamId` (anulable), `Player.isGoalkeeper`, `Player.goals`, `Player.goalsConceded`, `Card.type`, `Card.playerId`/`Card.teamId`/`Card.matchId` (anulables) y `Team.cards` desde los conteos opcionales (0 si faltan); e integrarlos en src/lib/domain/build-tournament.ts
 - [ ] T048 [P] [US4] Crear src/components/StatList.astro (lista ordenada con posición, nombre, equipo y valor) y src/components/CardBadge.astro, que distingue el tipo de tarjeta por color y por texto (FR-014)
 - [ ] T049 [US4] Crear src/pages/torneos/[torneo]/goleadores.astro, valla-menos-vencida.astro y tarjetas.astro, cada una generada solo si su sección existe (FR-010, FR-013)
 
@@ -254,7 +254,7 @@ actualización y verlos en la portada en el mismo orden; quitarlos y ver que des
 **Purpose**: Avisos a administradores, rendimiento, accesibilidad, seguridad y documentación
 
 - [ ] T066 Añadir a .github/workflows/deploy.yml un paso que lea data-report.json y cree o actualice con `gh` el issue "⚠️ Problemas de datos en Notion" con el detalle por torneo, y lo cierre cuando no haya errores (research D10)
-- [ ] T067 [P] Añadir una prueba e2e de accesibilidad con @axe-core/playwright sobre las rutas principales en tests/e2e/a11y.spec.ts (SC-007)
+- [ ] T067 [P] Añadir una prueba e2e en tests/e2e/a11y.spec.ts que recorra **todas** las rutas generadas con el fixture (portada, torneos, cada sección, ficha de equipo, instalar, 404) y verifique accesibilidad con @axe-core/playwright y ausencia de scroll horizontal a 360 px y 1280 px (SC-005, SC-007)
 - [ ] T068 [P] Medir con Lighthouse móvil la portada y una página de torneo, y ajustar hasta Performance ≥ 90, Accessibility ≥ 90 y JS de cliente ≤ 100 KB comprimido por página; registrar los resultados en specs/001-torneos-web-pwa/quickstart.md
 - [ ] T069 [P] Verificar que el token no aparece en dist/, public/data/snapshot.json ni en los logs del workflow; añadir el chequeo como paso de deploy.yml con grep sobre dist/ (constitución II)
 - [ ] T070 [P] Actualizar CLAUDE.md con los comandos reales (dev, dev:fixture, fetch-data, check, test, una sola prueba con `npx vitest run tests/unit/<archivo>`, test:e2e) y escribir README.md con la descripción y la operación para administradores
