@@ -43,6 +43,7 @@ de salón" y "Fútbol 7", pero pueden aparecer otras. Una disciplina sin torneos
 | updatedAt | ISO datetime | momento en que se obtuvieron sus datos |
 | groups | Group[] | ≥ 1 si hay equipos; un único grupo `null` si el torneo no tiene grupos |
 | teams, matches, players, cards | listas | pueden estar vacías |
+| scorers, goalkeepers | string[] | ids de jugadores en el orden y con los filtros de las vistas "Goleadores" y "Valla" de Notion (research D4) |
 | sections | conjunto | secciones con datos (`standings`, `schedule`, `scorers`, `goalkeepers`, `cards`, `regulation`); la UI omite las ausentes (FR-010) |
 
 ### Group
