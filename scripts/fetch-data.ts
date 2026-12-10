@@ -1,0 +1,206 @@
+/**
+ * Orquestador de datos en tiempo de build (research D1, D2, D10, D15).
+ *   1. Carga .env (solo local; en CI el token llega como secreto).
+ *   2. Lee el snapshot y el manifiesto anteriores publicados (si existen).
+ *   3. Descubre la estructura en el sitio publicado; si falla, usa el manifiesto anterior.
+ *   4. Consulta cada data source con la API oficial (una vez por base).
+ *   5. Ensambla y valida cada torneo; aplica el respaldo por torneo.
+ *   6. Escribe src/data/snapshot.json, public/data/{snapshot,manifest}.json y data-report.json.
+ *   7. Sale con código ≠ 0 si no se obtuvo ningún torneo con datos.
+ * El token NUNCA se imprime.
+ */
+import 'dotenv/config';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { PublicSiteClient } from '../src/lib/notion/public-site';
+import { OfficialClient } from '../src/lib/notion/official';
+import { discover, ROOT_PAGE_ID, SITE_URL, type Manifest } from '../src/lib/notion/discover';
+import { buildTournament, BlockingError, normalizeId, type SourceData } from '../src/lib/domain/build-tournament';
+import { applyFallback, readPrevious, type Outcome } from '../src/lib/domain/fallback';
+import { SCHEMA_VERSION, SnapshotSchema, type Issue, type Snapshot } from '../src/lib/domain/schema';
+import { SlugRegistry, slugify } from '../src/lib/slug';
+
+const ROOT = process.cwd();
+const BASE_PATH = '/inderpe-tournaments/';
+
+interface Overrides {
+  /** id de colección descubierto → id de data source a usar */
+  collections?: Record<string, string>;
+}
+
+/** URL pública de la carpeta data/ del sitio ya desplegado (para el respaldo). */
+function previousDataUrl(): string | null {
+  if (process.env.PREVIOUS_DATA_URL) return process.env.PREVIOUS_DATA_URL.replace(/\/?$/, '/');
+  if (process.env.SITE) return `${process.env.SITE.replace(/\/$/, '')}${BASE_PATH}data/`;
+  return null;
+}
+
+async function fetchJson(url: string): Promise<unknown | null> {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+async function readOverrides(): Promise<Overrides> {
+  try {
+    return JSON.parse(await readFile(join(ROOT, 'notion.overrides.json'), 'utf8')) as Overrides;
+  } catch {
+    return {};
+  }
+}
+
+async function writeJson(path: string, data: unknown) {
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, JSON.stringify(data, null, 2) + '\n');
+}
+
+/** Rutas /media/… referenciadas dentro de un valor JSON. */
+function mediaPaths(value: unknown, out = new Set<string>()): Set<string> {
+  if (typeof value === 'string' && value.startsWith('/media/')) out.add(value);
+  else if (Array.isArray(value)) value.forEach((v) => mediaPaths(v, out));
+  else if (value && typeof value === 'object') Object.values(value).forEach((v) => mediaPaths(v, out));
+  return out;
+}
+
+const errorMessage = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+async function main() {
+  const now = new Date().toISOString();
+  const issues: Issue[] = [];
+  const overrides = await readOverrides();
+
+  // 2. Snapshot y manifiesto anteriores
+  const prevUrl = previousDataUrl();
+  const previousRaw = prevUrl ? await fetchJson(`${prevUrl}snapshot.json`) : null;
+  const previousManifest = prevUrl ? ((await fetchJson(`${prevUrl}manifest.json`)) as Manifest | null) : null;
+  console.log(`Snapshot anterior: ${previousRaw ? 'sí' : 'no'} · manifiesto anterior: ${previousManifest ? 'sí' : 'no'}`);
+
+  // 3. Descubrimiento
+  let manifest: Manifest;
+  try {
+    const site = new PublicSiteClient({ siteUrl: SITE_URL });
+    manifest = (await discover(site, ROOT_PAGE_ID)).manifest;
+    console.log(`Descubiertos ${manifest.tournaments.length} torneos en ${manifest.disciplines.length} disciplinas`);
+  } catch (e) {
+    if (!previousManifest) throw new Error(`Falló el descubrimiento y no hay manifiesto anterior: ${errorMessage(e)}`);
+    manifest = previousManifest;
+    issues.push({
+      tournament: null,
+      severity: 'error',
+      message: `No se pudo leer la portada pública de Notion (${errorMessage(e)}); se usa la última estructura conocida`,
+    });
+  }
+
+  // 4. Valores con la API oficial (una consulta por data source)
+  const official = new OfficialClient();
+  const resolveId = (id: string) => overrides.collections?.[id] ?? id;
+  const collectionIds = [...new Set(manifest.tournaments.flatMap((t) => t.views.map((v) => resolveId(v.collectionId))))];
+  const sources = new Map<string, SourceData>();
+  for (const id of collectionIds) {
+    try {
+      const ds = await official.retrieveDataSource(id);
+      const rows = await official.queryAll(id);
+      sources.set(normalizeId(id), { id, properties: ds.properties, rows });
+    } catch (e) {
+      issues.push({ tournament: null, severity: 'warning', message: `No se pudo consultar la base ${id}: ${errorMessage(e)}` });
+    }
+  }
+  console.log(`Consultadas ${sources.size}/${collectionIds.length} bases`);
+
+  // 5. Ensamblado + respaldo
+  const slugs = new SlugRegistry();
+  const outcomes: Outcome[] = manifest.tournaments.map((descriptor) => {
+    const slug = slugs.take(descriptor.name, 'torneo');
+    const views = descriptor.views.map((v) => ({ ...v, collectionId: resolveId(v.collectionId) }));
+    try {
+      const { tournament, issues: tIssues } = buildTournament({
+        descriptor: { ...descriptor, views },
+        slug,
+        sources,
+        updatedAt: now,
+      });
+      return { kind: 'ok', tournament, issues: tIssues };
+    } catch (e) {
+      if (!(e instanceof BlockingError)) console.error(`Error inesperado en ${descriptor.name}:`, errorMessage(e));
+      return {
+        kind: 'failed',
+        id: descriptor.id,
+        name: descriptor.name,
+        slug,
+        discipline: descriptor.disciplineLabel,
+        error: errorMessage(e),
+      };
+    }
+  });
+  const fallback = applyFallback(outcomes, previousRaw, now);
+  issues.push(...fallback.issues);
+
+  // Archivos de torneos `stale`: se copian desde el sitio publicado.
+  const previousSite = prevUrl ? prevUrl.replace(/data\/$/, '') : null;
+  for (const t of fallback.tournaments.filter((x) => x.status === 'stale')) {
+    for (const path of mediaPaths(t)) {
+      const res = previousSite ? await fetch(previousSite + path.slice(1)).catch(() => null) : null;
+      if (res?.ok) {
+        const out = join(ROOT, 'public', path);
+        await mkdir(dirname(out), { recursive: true });
+        await writeFile(out, Buffer.from(await res.arrayBuffer()));
+      } else {
+        issues.push({ tournament: t.name, severity: 'warning', message: `No se pudo recuperar ${path}` });
+      }
+    }
+  }
+
+  const bySourceId = new Map(fallback.tournaments.map((t) => [t.id, t]));
+  const disciplineSlugs = new SlugRegistry();
+  const disciplines = manifest.disciplines
+    .map((d) => ({
+      label: d.label,
+      tournaments: d.tournamentIds.map((id) => bySourceId.get(id)?.slug).filter((s): s is string => !!s),
+    }))
+    .filter((d) => d.tournaments.length > 0)
+    .map((d) => ({ slug: disciplineSlugs.take(d.label, slugify(d.label)), ...d }));
+
+  const snapshot: Snapshot = SnapshotSchema.parse({
+    meta: { schemaVersion: SCHEMA_VERSION, generatedAt: now, issues },
+    home: { sections: [] }, // contenido libre de la portada: T058
+    disciplines,
+    tournaments: fallback.tournaments,
+  });
+
+  // 6. Salidas
+  await writeJson(join(ROOT, 'src/data/snapshot.json'), snapshot);
+  await writeJson(join(ROOT, 'public/data/snapshot.json'), snapshot);
+  await writeJson(join(ROOT, 'public/data/manifest.json'), manifest);
+  const report = {
+    generatedAt: now,
+    previousSnapshot: readPrevious(previousRaw).snapshot !== null,
+    tournaments: snapshot.tournaments.map((t) => ({
+      name: t.name,
+      status: t.status,
+      teams: t.teams.length,
+      matches: t.matches.length,
+      sections: t.sections,
+    })),
+    issues,
+  };
+  await writeJson(join(ROOT, 'data-report.json'), report);
+
+  const withData = snapshot.tournaments.filter((t) => t.status !== 'empty').length;
+  const errors = issues.filter((i) => i.severity === 'error').length;
+  console.log(`Torneos: ${snapshot.tournaments.length} (con datos: ${withData}) · errores: ${errors} · avisos: ${issues.length - errors}`);
+
+  // 7. Fallo total → no desplegar
+  if (withData === 0) {
+    console.error('No se obtuvo ningún torneo con datos; se aborta.');
+    process.exitCode = 1;
+  }
+}
+
+main().catch((e) => {
+  console.error('fetch-data falló:', errorMessage(e));
+  process.exitCode = 1;
+});

@@ -1,0 +1,821 @@
+{
+  "meta": {
+    "schemaVersion": 1,
+    "generatedAt": "2026-12-13T14:30:00Z",
+    "issues": [
+      {
+        "tournament": "Torneo Nocturno",
+        "severity": "error",
+        "message": "No se encontró la base de Equipos. Se muestran los últimos datos conocidos."
+      }
+    ]
+  },
+  "home": {
+    "sections": [
+      {
+        "id": "news",
+        "title": "Noticias 📰",
+        "slug": "noticias",
+        "kind": "news",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": [
+              {
+                "text": "Este fin de semana arrancan las semifinales. Sigue la página de "
+              },
+              {
+                "text": "Fuerza Deportiva",
+                "href": "https://www.facebook.com/"
+              },
+              {
+                "text": "."
+              }
+            ]
+          },
+          {
+            "type": "image",
+            "src": "/media/fixture-noticia.webp",
+            "alt": "Equipo campeón levantando el trofeo",
+            "caption": [
+              {
+                "text": "Campeones 2025"
+              }
+            ],
+            "width": 800,
+            "height": 450
+          },
+          {
+            "type": "link",
+            "url": "https://www.facebook.com/",
+            "title": "Fuerza Deportiva El Peñol",
+            "description": "Página deportiva"
+          }
+        ]
+      },
+      {
+        "id": "sponsors",
+        "title": "Patrocina",
+        "slug": "patrocina",
+        "kind": "sponsors",
+        "blocks": [
+          {
+            "type": "columns",
+            "columns": [
+              [
+                {
+                  "type": "paragraph",
+                  "text": [
+                    {
+                      "text": "Alcaldía de El Peñol",
+                      "bold": true
+                    }
+                  ]
+                }
+              ],
+              [
+                {
+                  "type": "paragraph",
+                  "text": [
+                    {
+                      "text": "INDERPE",
+                      "bold": true
+                    }
+                  ]
+                }
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "generic",
+        "title": "Inscripciones",
+        "slug": "inscripciones",
+        "kind": "generic",
+        "blocks": [
+          {
+            "type": "heading",
+            "level": 3,
+            "text": [
+              {
+                "text": "Torneo de Navidad"
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              {
+                "text": [
+                  {
+                    "text": "Cupo para 12 equipos"
+                  }
+                ]
+              },
+              {
+                "text": [
+                  {
+                    "text": "Cierre: 18 de diciembre"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "video",
+            "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+            "provider": "youtube",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
+          }
+        ]
+      }
+    ]
+  },
+  "disciplines": [
+    {
+      "slug": "futbol",
+      "label": "Fútbol",
+      "tournaments": [
+        "torneo-veredal"
+      ]
+    },
+    {
+      "slug": "futbol-de-salon",
+      "label": "Fútbol de salón",
+      "tournaments": [
+        "torneo-nocturno"
+      ]
+    },
+    {
+      "slug": "futbol-7",
+      "label": "Fútbol 7",
+      "tournaments": [
+        "torneo-gremios"
+      ]
+    }
+  ],
+  "tournaments": [
+    {
+      "id": "d6496e91-0000-4000-8000-000000000001",
+      "slug": "torneo-veredal",
+      "name": "Torneo Veredal",
+      "discipline": "Fútbol",
+      "status": "ok",
+      "updatedAt": "2026-12-13T14:30:00Z",
+      "regulationUrl": null,
+      "info": {
+        "id": "info-veredal",
+        "title": "Información",
+        "slug": "informacion",
+        "kind": "generic",
+        "blocks": [
+          {
+            "type": "callout",
+            "icon": "📣",
+            "children": [
+              {
+                "type": "paragraph",
+                "text": [
+                  {
+                    "text": "La final será el "
+                  },
+                  {
+                    "text": "domingo 20 de diciembre",
+                    "bold": true
+                  },
+                  {
+                    "text": " en la cancha principal."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "sections": [
+        "standings",
+        "schedule",
+        "scorers",
+        "goalkeepers",
+        "cards"
+      ],
+      "groups": [
+        {
+          "name": "Grupo A",
+          "standings": [
+            {
+              "position": 1,
+              "teamId": "v-a1",
+              "played": 2,
+              "won": 2,
+              "drawn": 0,
+              "lost": 0,
+              "goalsFor": 5,
+              "goalsAgainst": 1,
+              "goalDiff": 4,
+              "points": 6,
+              "fairPlay": 3
+            },
+            {
+              "position": 2,
+              "teamId": "v-a2",
+              "played": 2,
+              "won": 1,
+              "drawn": 0,
+              "lost": 1,
+              "goalsFor": 3,
+              "goalsAgainst": 3,
+              "goalDiff": 0,
+              "points": 3,
+              "fairPlay": 1
+            },
+            {
+              "position": 3,
+              "teamId": "v-a3",
+              "played": 2,
+              "won": 0,
+              "drawn": 0,
+              "lost": 2,
+              "goalsFor": 1,
+              "goalsAgainst": 5,
+              "goalDiff": -4,
+              "points": 0,
+              "fairPlay": 6
+            }
+          ]
+        },
+        {
+          "name": "Grupo B",
+          "standings": [
+            {
+              "position": 1,
+              "teamId": "v-b1",
+              "played": 2,
+              "won": 1,
+              "drawn": 1,
+              "lost": 0,
+              "goalsFor": 4,
+              "goalsAgainst": 2,
+              "goalDiff": 2,
+              "points": 4,
+              "fairPlay": 0
+            },
+            {
+              "position": 2,
+              "teamId": "v-b2",
+              "played": 2,
+              "won": 1,
+              "drawn": 0,
+              "lost": 1,
+              "goalsFor": 2,
+              "goalsAgainst": 2,
+              "goalDiff": 0,
+              "points": 3,
+              "fairPlay": 1
+            },
+            {
+              "position": 3,
+              "teamId": "v-b3",
+              "played": 2,
+              "won": 0,
+              "drawn": 1,
+              "lost": 1,
+              "goalsFor": 1,
+              "goalsAgainst": 3,
+              "goalDiff": -2,
+              "points": 1,
+              "fairPlay": 0
+            }
+          ]
+        }
+      ],
+      "teams": [
+        {
+          "id": "v-a1",
+          "slug": "la-meseta",
+          "name": "La Meseta",
+          "group": "A",
+          "cards": {
+            "yellow": 2,
+            "blue": 1,
+            "red": 0
+          }
+        },
+        {
+          "id": "v-a2",
+          "slug": "el-encano",
+          "name": "El Encano",
+          "group": "A",
+          "cards": {
+            "yellow": 1,
+            "blue": 0,
+            "red": 0
+          }
+        },
+        {
+          "id": "v-a3",
+          "slug": "palmira",
+          "name": "Palmira",
+          "group": "A",
+          "cards": {
+            "yellow": 3,
+            "blue": 0,
+            "red": 1
+          }
+        },
+        {
+          "id": "v-b1",
+          "slug": "chiquinquira",
+          "name": "Chiquinquirá",
+          "group": "B",
+          "cards": {
+            "yellow": 0,
+            "blue": 0,
+            "red": 0
+          }
+        },
+        {
+          "id": "v-b2",
+          "slug": "horizontes",
+          "name": "Horizontes",
+          "group": "B",
+          "cards": {
+            "yellow": 1,
+            "blue": 0,
+            "red": 0
+          }
+        },
+        {
+          "id": "v-b3",
+          "slug": "la-hondita",
+          "name": "La Hondita",
+          "group": "B",
+          "cards": {
+            "yellow": 0,
+            "blue": 0,
+            "red": 0
+          }
+        }
+      ],
+      "matches": [
+        {
+          "id": "v-m1",
+          "homeTeamId": "v-a1",
+          "awayTeamId": "v-a2",
+          "kickoff": {
+            "date": "2026-12-06",
+            "time": "15:00"
+          },
+          "phase": "Fase de grupos",
+          "status": "played",
+          "homeGoals": 3,
+          "awayGoals": 1,
+          "walkover": null
+        },
+        {
+          "id": "v-m2",
+          "homeTeamId": "v-b1",
+          "awayTeamId": "v-b2",
+          "kickoff": {
+            "date": "2026-12-06",
+            "time": "17:00"
+          },
+          "phase": "Fase de grupos",
+          "status": "played",
+          "homeGoals": 2,
+          "awayGoals": 0,
+          "walkover": null
+        },
+        {
+          "id": "v-m3",
+          "homeTeamId": "v-a3",
+          "awayTeamId": "v-a1",
+          "kickoff": {
+            "date": "2026-12-07",
+            "time": "15:00"
+          },
+          "phase": "Fase de grupos",
+          "status": "played",
+          "homeGoals": 0,
+          "awayGoals": 3,
+          "walkover": "away"
+        },
+        {
+          "id": "v-m4",
+          "homeTeamId": "v-b3",
+          "awayTeamId": "v-b1",
+          "kickoff": {
+            "date": "2026-12-07",
+            "time": "17:00"
+          },
+          "phase": "Fase de grupos",
+          "status": "played",
+          "homeGoals": 2,
+          "awayGoals": 2,
+          "walkover": null
+        },
+        {
+          "id": "v-m5",
+          "homeTeamId": "v-a2",
+          "awayTeamId": "v-a3",
+          "kickoff": {
+            "date": "2026-12-13",
+            "time": "14:00"
+          },
+          "phase": "Fase de grupos",
+          "status": "scheduled",
+          "homeGoals": null,
+          "awayGoals": null,
+          "walkover": null
+        },
+        {
+          "id": "v-m6",
+          "homeTeamId": "v-b2",
+          "awayTeamId": "v-b3",
+          "kickoff": {
+            "date": "2026-12-13",
+            "time": "16:00"
+          },
+          "phase": "Fase de grupos",
+          "status": "scheduled",
+          "homeGoals": null,
+          "awayGoals": null,
+          "walkover": null
+        },
+        {
+          "id": "v-m7",
+          "homeTeamId": "v-a1",
+          "awayTeamId": "v-b1",
+          "kickoff": {
+            "date": "2026-12-13",
+            "time": null
+          },
+          "phase": "Semifinal",
+          "status": "scheduled",
+          "homeGoals": null,
+          "awayGoals": null,
+          "walkover": null
+        },
+        {
+          "id": "v-m8",
+          "homeTeamId": null,
+          "awayTeamId": null,
+          "kickoff": null,
+          "phase": "Final",
+          "status": "scheduled",
+          "homeGoals": null,
+          "awayGoals": null,
+          "walkover": null
+        }
+      ],
+      "scorers": [
+        "p1",
+        "p4",
+        "p2",
+        "p5"
+      ],
+      "goalkeepers": [
+        "p3",
+        "p6"
+      ],
+      "players": [
+        {
+          "id": "p1",
+          "name": "Juan Pérez",
+          "teamId": "v-a1",
+          "goals": 4,
+          "isGoalkeeper": false,
+          "goalsConceded": null
+        },
+        {
+          "id": "p2",
+          "name": "Andrés Gómez",
+          "teamId": "v-a2",
+          "goals": 2,
+          "isGoalkeeper": false,
+          "goalsConceded": null
+        },
+        {
+          "id": "p3",
+          "name": "Carlos Ríos",
+          "teamId": "v-a1",
+          "goals": 0,
+          "isGoalkeeper": true,
+          "goalsConceded": 1
+        },
+        {
+          "id": "p4",
+          "name": "Mateo Zuluaga",
+          "teamId": "v-b1",
+          "goals": 3,
+          "isGoalkeeper": false,
+          "goalsConceded": null
+        },
+        {
+          "id": "p5",
+          "name": "Santiago Ochoa",
+          "teamId": "v-b2",
+          "goals": 1,
+          "isGoalkeeper": false,
+          "goalsConceded": null
+        },
+        {
+          "id": "p6",
+          "name": "Felipe Arango",
+          "teamId": "v-b3",
+          "goals": 0,
+          "isGoalkeeper": true,
+          "goalsConceded": 3
+        }
+      ],
+      "cards": [
+        {
+          "id": "c1",
+          "type": "yellow",
+          "playerId": "p1",
+          "teamId": "v-a1",
+          "matchId": "v-m1"
+        },
+        {
+          "id": "c2",
+          "type": "yellow",
+          "playerId": "p2",
+          "teamId": "v-a2",
+          "matchId": "v-m1"
+        },
+        {
+          "id": "c3",
+          "type": "blue",
+          "playerId": "p1",
+          "teamId": "v-a1",
+          "matchId": "v-m3"
+        },
+        {
+          "id": "c4",
+          "type": "red",
+          "playerId": null,
+          "teamId": "v-a3",
+          "matchId": "v-m3"
+        }
+      ]
+    },
+    {
+      "id": "acc5b8ae-0000-4000-8000-000000000003",
+      "slug": "torneo-nocturno",
+      "name": "Torneo Nocturno",
+      "discipline": "Fútbol de salón",
+      "status": "stale",
+      "updatedAt": "2026-12-11T09:00:00Z",
+      "regulationUrl": null,
+      "info": null,
+      "sections": [
+        "standings"
+      ],
+      "groups": [
+        {
+          "name": null,
+          "standings": [
+            {
+              "position": 1,
+              "teamId": "n1",
+              "played": 3,
+              "won": 2,
+              "drawn": 1,
+              "lost": 0,
+              "goalsFor": 9,
+              "goalsAgainst": 4,
+              "goalDiff": 5,
+              "points": 7,
+              "fairPlay": null
+            },
+            {
+              "position": 2,
+              "teamId": "n2",
+              "played": 3,
+              "won": 0,
+              "drawn": 1,
+              "lost": 2,
+              "goalsFor": 4,
+              "goalsAgainst": 9,
+              "goalDiff": -5,
+              "points": 1,
+              "fairPlay": null
+            }
+          ]
+        }
+      ],
+      "teams": [
+        {
+          "id": "n1",
+          "slug": "las-aguilas",
+          "name": "Las Águilas",
+          "group": null,
+          "cards": {
+            "yellow": 0,
+            "blue": 0,
+            "red": 0
+          }
+        },
+        {
+          "id": "n2",
+          "slug": "real-penol",
+          "name": "Real Peñol",
+          "group": null,
+          "cards": {
+            "yellow": 0,
+            "blue": 0,
+            "red": 0
+          }
+        }
+      ],
+      "matches": [],
+      "scorers": [],
+      "goalkeepers": [],
+      "players": [],
+      "cards": []
+    },
+    {
+      "id": "7a54cc91-0000-4000-8000-000000000002",
+      "slug": "torneo-gremios",
+      "name": "Torneo Gremios",
+      "discipline": "Fútbol 7",
+      "status": "ok",
+      "updatedAt": "2026-12-13T14:30:00Z",
+      "regulationUrl": null,
+      "info": null,
+      "sections": [
+        "standings",
+        "schedule"
+      ],
+      "groups": [
+        {
+          "name": null,
+          "standings": [
+            {
+              "position": 1,
+              "teamId": "g1",
+              "played": 1,
+              "won": 1,
+              "drawn": 0,
+              "lost": 0,
+              "goalsFor": 4,
+              "goalsAgainst": 2,
+              "goalDiff": 2,
+              "points": 3,
+              "fairPlay": null
+            },
+            {
+              "position": 2,
+              "teamId": "g3",
+              "played": 1,
+              "won": 1,
+              "drawn": 0,
+              "lost": 0,
+              "goalsFor": 1,
+              "goalsAgainst": 0,
+              "goalDiff": 1,
+              "points": 3,
+              "fairPlay": null
+            },
+            {
+              "position": 3,
+              "teamId": "g4",
+              "played": 1,
+              "won": 0,
+              "drawn": 0,
+              "lost": 1,
+              "goalsFor": 0,
+              "goalsAgainst": 1,
+              "goalDiff": -1,
+              "points": 0,
+              "fairPlay": null
+            },
+            {
+              "position": 4,
+              "teamId": "g2",
+              "played": 1,
+              "won": 0,
+              "drawn": 0,
+              "lost": 1,
+              "goalsFor": 2,
+              "goalsAgainst": 4,
+              "goalDiff": -2,
+              "points": 0,
+              "fairPlay": null
+            }
+          ]
+        }
+      ],
+      "teams": [
+        {
+          "id": "g1",
+          "slug": "ferreteria-el-tornillo",
+          "name": "Ferretería El Tornillo",
+          "group": null,
+          "cards": {
+            "yellow": 0,
+            "blue": 0,
+            "red": 0
+          }
+        },
+        {
+          "id": "g2",
+          "slug": "drogueria-central",
+          "name": "Droguería Central",
+          "group": null,
+          "cards": {
+            "yellow": 1,
+            "blue": 0,
+            "red": 0
+          }
+        },
+        {
+          "id": "g3",
+          "slug": "transportes-penol",
+          "name": "Transportes Peñol",
+          "group": null,
+          "cards": {
+            "yellow": 0,
+            "blue": 0,
+            "red": 0
+          }
+        },
+        {
+          "id": "g4",
+          "slug": "cafe-la-represa",
+          "name": "Café La Represa",
+          "group": null,
+          "cards": {
+            "yellow": 0,
+            "blue": 0,
+            "red": 0
+          }
+        }
+      ],
+      "matches": [
+        {
+          "id": "g-m1",
+          "homeTeamId": "g1",
+          "awayTeamId": "g2",
+          "kickoff": {
+            "date": "2026-12-05",
+            "time": "20:00"
+          },
+          "phase": "Fase de grupos",
+          "status": "played",
+          "homeGoals": 4,
+          "awayGoals": 2,
+          "walkover": null
+        },
+        {
+          "id": "g-m2",
+          "homeTeamId": "g3",
+          "awayTeamId": "g4",
+          "kickoff": {
+            "date": "2026-12-05",
+            "time": "21:00"
+          },
+          "phase": "Fase de grupos",
+          "status": "played",
+          "homeGoals": 1,
+          "awayGoals": 0,
+          "walkover": null
+        },
+        {
+          "id": "g-m3",
+          "homeTeamId": "g1",
+          "awayTeamId": "g3",
+          "kickoff": {
+            "date": "2026-12-13",
+            "time": "20:00"
+          },
+          "phase": "Fase de grupos",
+          "status": "scheduled",
+          "homeGoals": null,
+          "awayGoals": null,
+          "walkover": null
+        },
+        {
+          "id": "g-m4",
+          "homeTeamId": "g2",
+          "awayTeamId": "g4",
+          "kickoff": {
+            "date": "2026-12-19",
+            "time": "20:00"
+          },
+          "phase": "Fase de grupos",
+          "status": "scheduled",
+          "homeGoals": null,
+          "awayGoals": null,
+          "walkover": null
+        }
+      ],
+      "scorers": [],
+      "goalkeepers": [],
+      "players": [],
+      "cards": []
+    }
+  ]
+}

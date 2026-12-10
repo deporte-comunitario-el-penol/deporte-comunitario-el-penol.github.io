@@ -65,9 +65,9 @@ implementación y deben fallar primero.
 
 ### Ensamblado del snapshot
 
-- [ ] T018 Escribir pruebas del ensamblado base de un torneo en tests/unit/build-tournament.test.ts e implementarlo en src/lib/domain/build-tournament.ts. Debe cubrir equipos, la resolución de referencias entre filas (ids inexistentes → `null` + warning), el cálculo de `Tournament.sections` y de `Tournament.status` (`empty` cuando no hay equipos ni partidos), según data-model.md, "Reglas de validación transversales". Dejar puntos de extensión para posiciones, partidos, jugadores y tarjetas, que se implementan en US1, US2 y US4
-- [ ] T019 [P] Escribir pruebas del respaldo por torneo (error bloqueante → reutiliza el torneo del snapshot anterior con `Tournament.status = "stale"`; sin snapshot anterior → `empty` + issue; `SnapshotMeta.schemaVersion` distinta → no reutiliza; un torneo que ya no está en el descubrimiento actual NO se revive desde el snapshot anterior) en tests/unit/fallback.test.ts e implementar src/lib/domain/fallback.ts (research D10, D15, contracts/snapshot.md; FR-024)
-- [ ] T020 Implementar el orquestador scripts/fetch-data.ts con estos pasos:
+- [X] T018 Escribir pruebas del ensamblado base de un torneo en tests/unit/build-tournament.test.ts e implementarlo en src/lib/domain/build-tournament.ts. Debe cubrir equipos, la resolución de referencias entre filas (ids inexistentes → `null` + warning), el cálculo de `Tournament.sections` y de `Tournament.status` (`empty` cuando no hay equipos ni partidos), según data-model.md, "Reglas de validación transversales". Dejar puntos de extensión para posiciones, partidos, jugadores y tarjetas, que se implementan en US1, US2 y US4
+- [X] T019 [P] Escribir pruebas del respaldo por torneo (error bloqueante → reutiliza el torneo del snapshot anterior con `Tournament.status = "stale"`; sin snapshot anterior → `empty` + issue; `SnapshotMeta.schemaVersion` distinta → no reutiliza; un torneo que ya no está en el descubrimiento actual NO se revive desde el snapshot anterior) en tests/unit/fallback.test.ts e implementar src/lib/domain/fallback.ts (research D10, D15, contracts/snapshot.md; FR-024)
+- [X] T020 Implementar el orquestador scripts/fetch-data.ts con estos pasos:
   1. Cargar `.env`.
   2. Descargar el snapshot y el manifiesto anteriores desde `<site>/data/snapshot.json`; si no existen, continuar sin ellos.
   3. Descubrir; si el descubrimiento falla, usar el manifiesto anterior y registrar un issue.
@@ -77,7 +77,7 @@ implementación y deben fallar primero.
   7. Salir con código ≠ 0 si no se obtuvo ningún torneo.
 
   El archivo opcional notion.overrides.json permite forzar ids.
-- [ ] T021 Crear el snapshot de ejemplo tests/fixtures/snapshot.sample.json (válido según src/lib/domain/schema.ts, con un torneo con grupos, uno sin grupos, uno `stale`, partidos de hoy, uno por W, uno sin hora, secciones de portada Noticias con texto, enlace e imagen, Patrocina en columnas y una sección genérica, y un torneo con bloque `info`) e implementar el cargador src/lib/snapshot.ts. El cargador lee src/data/snapshot.json, o el fixture cuando `SNAPSHOT=fixture`, lo valida y expone helpers (`getTournaments`, `getTournament(slug)`, `getTeam`)
+- [X] T021 Crear el snapshot de ejemplo tests/fixtures/snapshot.sample.json (válido según src/lib/domain/schema.ts, con un torneo con grupos, uno sin grupos, uno `stale`, partidos de hoy, uno por W, uno sin hora, secciones de portada Noticias con texto, enlace e imagen, Patrocina en columnas y una sección genérica, y un torneo con bloque `info`) e implementar el cargador src/lib/snapshot.ts. El cargador lee src/data/snapshot.json, o el fixture cuando `SNAPSHOT=fixture`, lo valida y expone helpers (`getTournaments`, `getTournament(slug)`, `getTeam`)
 
 ### UI base y despliegue
 

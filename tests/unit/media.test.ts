@@ -17,7 +17,7 @@ const png = (w: number, h: number) =>
   sharp({ create: { width: w, height: h, channels: 3, background: '#15803d' } }).png().toBuffer();
 
 function fetchReturning(body: Buffer | string, contentType: string) {
-  return vi.fn().mockImplementation(async () => new Response(body, { headers: { 'content-type': contentType } }));
+  return vi.fn().mockImplementation(async () => new Response(body as BodyInit, { headers: { 'content-type': contentType } }));
 }
 
 describe('MediaStore', () => {

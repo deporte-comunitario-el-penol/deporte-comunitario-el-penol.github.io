@@ -57,3 +57,15 @@ serialización del [modelo de datos](../data-model.md). El esquema Zod en
   reutilizarlo.
 - `tournaments` contiene exactamente los torneos de la portada actual de Notion (FR-024).
 - El snapshot no contiene datos internos (`Pagada`, notas de tarjetas) ni el token.
+
+## Manifiesto de estructura
+
+Junto al snapshot se publica `/data/manifest.json`: el resultado del descubrimiento (disciplinas,
+torneos, vistas con filtros y orden). Si en un build falla la lectura de la portada pública, el
+orquestador usa este manifiesto anterior como "último estado conocido" (research D1).
+
+## Fixture
+
+`tests/fixtures/snapshot.sample.json` es un snapshot válido para desarrollo y e2e
+(`SNAPSHOT=fixture`). Su "hoy" es **2026-12-13**: las pruebas e2e fijan el reloj del navegador en
+esa fecha (America/Bogota).
