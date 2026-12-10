@@ -98,14 +98,33 @@ un token real y se validan en la primera tarea de implementación.
 - **Rationale**: los ids de propiedades cambian entre bases duplicadas; los nombres son lo que
   los administradores ven y mantienen.
 
-### D4. Orden de tablas
+### D4. Espejo de vistas (filtros + orden) — *revisada tras el spike*
 
-- **Decision**: la pertenencia de cada equipo a un grupo sale **únicamente** de la propiedad
-  `Grupo` (`Team.group`). Las vistas "Tabla de posiciones" solo aportan el **orden** (`sort`),
-  tomado de la primera vista de posiciones encontrada en la página del torneo; los encabezados
-  "Grupo X" no definen grupos. Si no hay vista, se usa el orden por defecto
-  `PTS ↓, GD ↓, GF ↓, GC ↓, JL ↑`.
-- **Rationale**: la API oficial no expone el orden de las vistas; así respetamos FR-004.
+- **Decision**: cada sección de un torneo replica **la vista enlazada** que Notion muestra en la
+  página pública: se toman las filas de su base (API oficial), se aplican los **filtros** de la
+  vista (`format.property_filters` y `query2.filter`) y su **orden** (`query2.sort`), todo por
+  **id de propiedad** (el id de la API oficial, decodificado, es el mismo del sitio publicado;
+  verificado 37/37). Concretamente:
+  - **Posiciones**: una tabla por cada vista "Tabla de posiciones", en el orden de la página. El
+    nombre del grupo es el encabezado inmediatamente anterior ("Grupo A") o, si no hay, el valor
+    del filtro de grupo; si tampoco, `null`. Los equipos del torneo = unión de esas tablas.
+  - **Goleadores / Valla menos vencida**: filas de la vista con sus filtros (p. ej. `Tiene más
+    de un gol`, `Es arquero`, exclusión de un equipo); la **métrica** es la primera propiedad del
+    orden de la vista (p. ej. `Goles`, `Goles en contra total`).
+  - **Programación** y **Tarjetas**: filas de la vista con sus filtros.
+  - **Bases compartidas entre torneos** (Gremios, Institucional y Libre usan las mismas bases
+    F7001, y solo la tabla de posiciones filtra por `Torneo`): cuando una base aparece en más de
+    un torneo, partidos, jugadores y tarjetas se restringen además a los que referencian a un
+    equipo del torneo.
+  - Si una vista no tiene orden, se usa el orden por defecto (`PTS ↓, GD ↓, GF ↓, GC ↓, JL ↑` en
+    posiciones). Un operador de filtro no soportado se ignora con *warning*.
+- **Operadores observados**: `enum_contains`, `enum_is`, `checkbox_is`,
+  `relation_does_not_contain` (se soportan además sus negaciones y `relation_contains`).
+- **Rationale**: es lo más fiel a Notion (principio I): el sitio muestra exactamente las filas que
+  ve el público en Notion, y resuelve las bases compartidas sin configuración.
+- **Alternatives considered**: grupos solo por la propiedad `Grupo` (decisión anterior): no
+  separa los torneos que comparten base; adivinar métricas por alias de nombre: hay 4 variantes
+  de "Goles en contra".
 
 ### D5. Framework y estilos: Astro (estático) + TypeScript strict + Tailwind CSS
 
@@ -213,6 +232,24 @@ un token real y se validan en la primera tarea de implementación.
   generarse y caen en el 404 (con enlace a la lista). Si el descubrimiento falla, se usa el
   manifiesto anterior completo y se abre un issue.
 - **Rationale**: FR-024; evita "torneos fantasma" revividos por el respaldo.
+
+## Resultados del spike (2026-12-10)
+
+- ✅ El endpoint del sitio publicado responde desde Node con el User-Agent honesto del proyecto;
+  no se necesita el plan B de D1.
+- ✅ Las 12 páginas de torneo y todas sus bases son accesibles con la API oficial; el rollup
+  `Goles` trae valor numérico; ids de propiedad coinciden entre ambas APIs.
+- ⚠️ 3 torneos comparten bases (F7001) → D4 revisada (espejo de vistas).
+- ⚠️ Variantes de nombres: arquero (`Es arquero`/`Es arquera`/`Es portero`/`Es Portera`), fecha
+  (`Date`/`Fecha`), fase (`Fase del torneo`/`Fase`), goles en contra (4 variantes), equipo de una
+  tarjeta (`Equipo`/`Equipo para el JL`). Con D4 la métrica sale del orden de la vista; los alias
+  quedan como respaldo (contracts/notion-mapping.md).
+- ⚠️ Campo Pueblo: la vista "Goleadores" usa una base de **eventos de gol** (`Goles`, `Nombre`
+  relación a jugador). Para goleadores se usa la base de jugadores (la de "Valla") con su rollup
+  `Goles` y filtro `> 0` cuando la vista de goleadores no es de jugadores.
+- Bloques en páginas de torneo: `file` (reglamento), `divider`, `collection_view_page`,
+  `sub_sub_header`/`header` (grupos), `text`, `page`. En la portada además `callout`, `bookmark`,
+  `image`, `column_list`, `copy_indicator` (se ignora).
 
 ## Pendientes para el spike (primera tarea de implementación)
 

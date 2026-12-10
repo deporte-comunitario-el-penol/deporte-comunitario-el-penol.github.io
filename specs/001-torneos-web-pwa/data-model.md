@@ -49,8 +49,8 @@ de salón" y "Fútbol 7", pero pueden aparecer otras. Una disciplina sin torneos
 
 | Campo | Tipo | Regla |
 |---|---|---|
-| name | string \| null | "A", "B"… tal como en Notion; `null` = sin grupos |
-| standings | StandingRow[] | ya ordenadas según la vista de Notion (research D4) |
+| name | string \| null | encabezado anterior a la vista ("Grupo A") → valor del filtro de grupo → `null` (research D4) |
+| standings | StandingRow[] | filas de la vista con sus filtros y su orden (research D4) |
 
 ### StandingRow
 

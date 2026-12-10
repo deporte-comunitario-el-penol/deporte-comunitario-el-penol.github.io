@@ -13,7 +13,8 @@ sobrantes. La lista de alias se completa en el spike con los 12 torneos (researc
 | Información del torneo | Bloques de la página del torneo que no son estructurales (vistas enlazadas, encabezados "Grupo X", archivo de reglamento, separadores sueltos) |
 | Reglamento | Primer bloque de archivo PDF en la página del torneo |
 | Bases del torneo | Ids de colección de las vistas enlazadas de la página del torneo (y de sus subpáginas) |
-| Grupos | La pertenencia sale **solo** de la propiedad `Grupo` de Equipos. De las vistas "Tabla de posiciones" se toma únicamente el orden (`sort`) de la primera encontrada; los encabezados "Grupo X" no definen grupos (research D4) |
+| Secciones del torneo | Cada vista enlazada de la página del torneo, identificada por su título ("Tabla de posiciones", "Programación y Resultados", "Goleadores"/"Goleadoras", "Valla menos vencida"/"Valla menos invicta", "Tarjetas") y, si el título no coincide, por el tipo de su base. Se replican sus filtros y su orden (research D4) |
+| Grupos | Una tabla por vista "Tabla de posiciones"; nombre = encabezado anterior ("Grupo A") → valor del filtro de grupo → `null` |
 
 ## Clasificación de bases (por propiedades presentes)
 
@@ -21,7 +22,7 @@ sobrantes. La lista de alias se completa en el spike con los 12 torneos (researc
 |---|---|
 | Equipos | `PTS` y `PJ` |
 | Programación | `Equipo 1 Goles` y `Equipo 2 Goles` |
-| Jugadores | `Es arquero` |
+| Jugadores | `Es arquero` o variantes (`Es arquera`, `Es portero`, `Es portera`) |
 | Tarjetas | `Tarjeta` (select) |
 
 ## Campos
@@ -39,13 +40,14 @@ sobrantes. La lista de alias se completa en el spike con los 12 torneos (researc
 | Match.walkover | Programación | `Por W Equipo 1`, `Por W Equipo 2` | checkbox |
 | Match.kickoff | Programación | `Date`, `Fecha` | date |
 | Match.phase | Programación | `Fase del torneo`, `Fase` | select |
+| (orden de posiciones extra) | Equipos | cualquier propiedad usada en el orden de la vista (p. ej. `Puntos de bonificación`, `Punto invisible `) | number/formula |
 | Player.name | Jugadores | `Nombre` (title) | title |
 | Player.teamId | Jugadores | `Equipo` | relation (1) |
 | Player.goals | Jugadores | `Goles` | rollup/formula/number |
-| Player.isGoalkeeper | Jugadores | `Es arquero` | checkbox |
-| Player.goalsConceded | Jugadores | `Goles en contra` | formula/number |
+| Player.isGoalkeeper | Jugadores | `Es arquero`, `Es arquera`, `Es portero`, `Es portera` | checkbox |
+| Player.goalsConceded | Jugadores | 1.º propiedad del orden de la vista "Valla"; respaldo: `Goles en contra total`, `Goles en contra` | formula/rollup/number |
 | Card.type | Tarjetas | `Tarjeta` (valores con "amarilla"/"azul"/"roja") | select |
-| Card.playerId / teamId / matchId | Tarjetas | `Nombre`, `Equipo`, `Partido` | relation (1) |
+| Card.playerId / teamId / matchId | Tarjetas | `Nombre`; `Equipo`, `Equipo para el JL`; `Partido` | relation (1) |
 
 **Nunca se leen**: `Pagada`, `Nota` u otras propiedades no listadas (FR-023).
 
