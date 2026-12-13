@@ -25,7 +25,7 @@ existirán tras la implementación (ver `tasks.md`).
 ```bash
 npm install
 npm run fetch-data      # Notion → src/data/snapshot.json + public/media/ (+ reporte de validación)
-npm run dev             # http://localhost:4321/inderpe-tournaments/
+npm run dev             # http://localhost:4321/
 npm run dev:fixture     # igual, pero con el snapshot de fixtures (sin token ni red)
 ```
 

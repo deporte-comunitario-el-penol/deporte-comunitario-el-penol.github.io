@@ -21,7 +21,7 @@ import { SCHEMA_VERSION, SnapshotSchema, type Issue, type Snapshot } from '../sr
 import { SlugRegistry, slugify } from '../src/lib/slug';
 
 const ROOT = process.cwd();
-const BASE_PATH = '/inderpe-tournaments/';
+const BASE_PATH = (process.env.BASE_PATH ?? '/').replace(/\/?$/, '/');
 
 interface Overrides {
   /** id de colección descubierto → id de data source a usar */

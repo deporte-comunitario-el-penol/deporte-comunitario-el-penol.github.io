@@ -7,7 +7,8 @@ const site = process.env.SITE ?? 'http://localhost:4321';
 
 export default defineConfig({
   site,
-  base: '/inderpe-tournaments/',
+  // Raíz del dominio (https://deporte-comunitario-el-penol.github.io/); configurable con BASE_PATH.
+  base: process.env.BASE_PATH ?? '/',
   output: 'static',
   trailingSlash: 'always',
   vite: {

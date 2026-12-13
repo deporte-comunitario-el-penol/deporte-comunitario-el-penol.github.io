@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4322;
-const BASE = `http://localhost:${PORT}/inderpe-tournaments/`;
+const BASE = `http://localhost:${PORT}/`;
 
 export default defineConfig({
   testDir: 'tests/e2e',

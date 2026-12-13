@@ -17,8 +17,9 @@ describe('PWA', () => {
 
   it('el manifest usa el base path y tiene íconos normal y maskable', () => {
     const m = JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8'));
-    expect(m.start_url).toBe('/inderpe-tournaments/');
-    expect(m.scope).toBe('/inderpe-tournaments/');
+    // Relativos al manifest: funcionan con cualquier base path
+    expect(m.start_url).toBe('./');
+    expect(m.scope).toBe('./');
     expect(m.lang).toBe('es-CO');
     expect(m.icons.map((i: { purpose: string }) => i.purpose)).toEqual(['any', 'any', 'maskable']);
   });
