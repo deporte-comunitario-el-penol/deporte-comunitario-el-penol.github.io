@@ -1,8 +1,118 @@
 ---
-// Portada provisional; se reemplaza en T039 (US2).
+/**
+ * Portada: programación de hoy por disciplina y torneo (o los próximos partidos).
+ * El build renderiza dos listas (research D6); la isla `today.ts` recalcula "hoy" en el cliente.
+ */
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import MatchCard from '@/components/MatchCard.astro';
+import { getDisciplines, getMeta, getTournament, teamsById } from '@/lib/snapshot';
+import { addDays, formatDateLong, todayInBogota } from '@/lib/format';
+import { selectHome, UPCOMING_LIMIT, type Entry } from '@/scripts/today';
+import { compareMatches } from '@/lib/domain/matches';
+import type { Match } from '@/lib/domain/schema';
+import { url } from '@/lib/url';
+
+const buildDay = todayInBogota(new Date(getMeta().generatedAt));
+const from = addDays(buildDay, -1);
+const to = addDays(buildDay, 14);
+
+const disciplines = getDisciplines().map((d) => ({
+  ...d,
+  tournaments: d.tournaments
+    .map((slug) => getTournament(slug))
+    .filter((t) => t !== undefined)
+    .map((t) => ({
+      tournament: t,
+      teams: teamsById(t),
+      window: t.matches.filter((m) => m.kickoff && m.kickoff.date >= from && m.kickoff.date <= to),
+    })),
+}));
+
+const entry = (m: Match): Entry => ({
+  id: m.id,
+  date: m.kickoff!.date,
+  time: m.kickoff!.time,
+  pending: m.status === 'scheduled',
+});
+
+// Próximos pendientes sin límite de fecha (con margen para días posteriores al build).
+const upcoming = disciplines
+  .flatMap((d) => d.tournaments.flatMap(({ tournament, teams }) =>
+    tournament.matches
+      .filter((m) => m.status === 'scheduled' && m.kickoff && m.kickoff.date >= from)
+      .map((match) => ({ match, teams, context: `${tournament.name}` })),
+  ))
+  .sort((a, b) => compareMatches(a.match, b.match))
+  .slice(0, UPCOMING_LIMIT * 2);
+
+const windowEntries = disciplines.flatMap((d) => d.tournaments.flatMap((t) => t.window.map(entry)));
+const initial = selectHome(windowEntries, upcoming.map((u) => entry(u.match)), buildDay);
+const visible = new Set(initial.ids);
+const isToday = initial.mode === 'today';
+const hasToday = (ms: Match[]) => ms.some((m) => isToday && visible.has(m.id));
 ---
 
 <BaseLayout title="Torneos El Peñol">
-  <h1 class="text-2xl font-bold">En construcción</h1>
+  <h1 class="text-2xl font-bold">Programación de hoy</h1>
+  <p class="mb-4 text-ink-muted" data-today-label>{formatDateLong(buildDay)}</p>
+
+  <div data-today hidden={!isToday}>
+    {
+      disciplines.map((d) => (
+        <section data-group class="mb-6" hidden={!d.tournaments.some((t) => hasToday(t.window))}>
+          <h2 class="mb-2 text-lg font-bold text-brand-700 dark:text-accent">{d.label}</h2>
+          {d.tournaments.map(({ tournament, teams, window }) => (
+            <section data-group class="mb-4" hidden={!hasToday(window)}>
+              <h3 class="mb-2 font-semibold">
+                <a href={url(`torneos/${tournament.slug}/`)} class="underline-offset-2 hover:underline">
+                  {tournament.name}
+                </a>
+              </h3>
+              <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 [&>li:has(>[hidden])]:hidden">
+                {[...window].sort(compareMatches).map((m) => (
+                  <li>
+                    <MatchCard match={m} teams={teams} hidden={!(isToday && visible.has(m.id))} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </section>
+      ))
+    }
+  </div>
+
+  <div data-upcoming hidden={isToday}>
+    <p class="mb-3 rounded-lg bg-surface-2 p-3">No hay partidos programados para hoy.</p>
+    <h2 class="mb-2 text-lg font-bold">Próximos partidos</h2>
+    <ul data-list class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 [&>li:has(>[hidden])]:hidden">
+      {
+        upcoming.map((u) => (
+          <li>
+            <MatchCard match={u.match} teams={u.teams} context={u.context} showDate hidden={isToday || !visible.has(u.match.id)} />
+          </li>
+        ))
+      }
+    </ul>
+    <p data-empty class="text-ink-muted" hidden={isToday || initial.ids.length > 0}>
+      Aún no hay próximos partidos publicados.
+    </p>
+  </div>
+
+  <a
+    href={url('torneos/')}
+    class="mt-4 inline-flex min-h-11 items-center rounded-lg bg-accent px-5 font-semibold text-accent-ink"
+  >
+    Ver todos los torneos
+  </a>
 </BaseLayout>
+
+<script>
+  import { hydrateToday } from '@/scripts/today';
+  import { formatDateLong, todayInBogota } from '@/lib/format';
+
+  const today = todayInBogota();
+  hydrateToday(today);
+  const label = document.querySelector('[data-today-label]');
+  if (label) label.textContent = formatDateLong(today);
+</script>

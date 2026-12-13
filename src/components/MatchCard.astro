@@ -1,0 +1,59 @@
+---
+/** Tarjeta de partido: hora, equipos ("Por definir"), marcador si se jugó, "Por W" y fase. */
+import type { Match, Team } from '@/lib/domain/schema';
+import { formatKickoff, formatTime } from '@/lib/format';
+
+interface Props {
+  match: Match;
+  teams: Map<string, Team>;
+  /** Muestra fecha completa (próximos) o solo la hora (hoy). */
+  showDate?: boolean;
+  /** Contexto extra (p. ej. nombre del torneo en "próximos"). */
+  context?: string;
+  hidden?: boolean;
+}
+const { match, teams, showDate = false, context, hidden = false } = Astro.props;
+const name = (id: string | null) => (id ? (teams.get(id)?.name ?? 'Por definir') : 'Por definir');
+const when = showDate
+  ? formatKickoff(match.kickoff)
+  : match.kickoff?.time
+    ? formatTime(match.kickoff.time)
+    : 'Hora por confirmar';
+const played = match.status === 'played';
+const sides = [
+  { team: name(match.homeTeamId), goals: match.homeGoals, w: match.walkover === 'home' },
+  { team: name(match.awayTeamId), goals: match.awayGoals, w: match.walkover === 'away' },
+];
+---
+
+<article
+  class="rounded-lg border border-line bg-surface p-3"
+  data-match={match.id}
+  data-date={match.kickoff?.date ?? ''}
+  data-time={match.kickoff?.time ?? ''}
+  data-pending={String(!played)}
+  hidden={hidden}
+>
+  <header class="mb-2 flex items-baseline justify-between gap-2 text-sm">
+    <span class="font-semibold">{when}</span>
+    <span class="truncate text-ink-muted">{[context, match.phase].filter(Boolean).join(' · ')}</span>
+  </header>
+  <ul class="space-y-1">
+    {
+      sides.map((s) => (
+        <li class="flex items-center justify-between gap-2">
+          <span class="min-w-0 truncate" title={s.team}>
+            {s.team}
+            {s.w && (
+              <abbr title="Ganó por W (no presentación del rival)" class="ml-1 rounded bg-surface-2 px-1 text-xs font-bold no-underline">
+                Por W
+              </abbr>
+            )}
+          </span>
+          {played && <span class="text-lg font-bold tabular-nums">{s.goals ?? '–'}</span>}
+        </li>
+      ))
+    }
+  </ul>
+  {played && <p class="sr-only">Partido jugado</p>}
+</article>

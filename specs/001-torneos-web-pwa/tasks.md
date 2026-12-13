@@ -121,16 +121,16 @@ implementación y deben fallar primero.
 
 ### Tests for User Story 2
 
-- [ ] T033 [P] [US2] Escribir pruebas de partidos en tests/unit/matches.test.ts. Casos: `Match.kickoff` desde la fecha de Notion con zona de Bogotá, `time = null` sin hora y `Match.kickoff = null` sin fecha; `Match.status` desde `Jugado`; `Match.homeGoals` y `Match.awayGoals` solo si se jugó; `Match.walkover` desde `Por W Equipo 1/2`; `Match.homeTeamId` y `Match.awayTeamId` nulos si falta la relación (data-model.md `Match`)
-- [ ] T034 [P] [US2] Escribir pruebas de la selección de "hoy" en tests/unit/today.test.ts: fecha actual en `America/Bogota` cerca de medianoche UTC; sin partidos hoy → los 10 próximos pendientes aunque estén a más de 14 días (receso); partidos sin fecha excluidos (FR-007, FR-008)
-- [ ] T035 [P] [US2] Escribir la prueba e2e tests/e2e/home.spec.ts con reloj simulado: partidos de hoy agrupados por disciplina y torneo, ordenados por hora; y mensaje "No hay partidos programados para hoy" más los próximos cuando corresponde
+- [X] T033 [P] [US2] Escribir pruebas de partidos en tests/unit/matches.test.ts. Casos: `Match.kickoff` desde la fecha de Notion con zona de Bogotá, `time = null` sin hora y `Match.kickoff = null` sin fecha; `Match.status` desde `Jugado`; `Match.homeGoals` y `Match.awayGoals` solo si se jugó; `Match.walkover` desde `Por W Equipo 1/2`; `Match.homeTeamId` y `Match.awayTeamId` nulos si falta la relación (data-model.md `Match`)
+- [X] T034 [P] [US2] Escribir pruebas de la selección de "hoy" en tests/unit/today.test.ts: fecha actual en `America/Bogota` cerca de medianoche UTC; sin partidos hoy → los 10 próximos pendientes aunque estén a más de 14 días (receso); partidos sin fecha excluidos (FR-007, FR-008)
+- [X] T035 [P] [US2] Escribir la prueba e2e tests/e2e/home.spec.ts con reloj simulado: partidos de hoy agrupados por disciplina y torneo, ordenados por hora; y mensaje "No hay partidos programados para hoy" más los próximos cuando corresponde
 
 ### Implementation for User Story 2
 
-- [ ] T036 [US2] Implementar src/lib/domain/matches.ts e integrarlo en src/lib/domain/build-tournament.ts (data-model.md `Match.*`)
-- [ ] T037 [P] [US2] Crear src/components/MatchCard.astro: hora o "Hora por confirmar", equipos ("Por definir" si son nulos), marcador si `played`, "W" si hay `walkover`, y fase
-- [ ] T038 [US2] Implementar la función pura de selección de "hoy" y próximos en src/scripts/today.ts. La isla del cliente lee las dos listas embebidas: partidos desde ayer hasta +14 días y los 10 próximos pendientes sin límite de fecha, y muestra u oculta las tarjetas renderizadas por el servidor, sin framework (research D6)
-- [ ] T039 [US2] Crear src/pages/index.astro: programación de hoy por disciplina y torneo con MatchCard, con las dos listas embebidas para la isla `today.ts` (research D6); sin JS muestra los partidos de la fecha del build. Incluir accesos a `/torneos/`
+- [X] T036 [US2] Implementar src/lib/domain/matches.ts e integrarlo en src/lib/domain/build-tournament.ts (data-model.md `Match.*`)
+- [X] T037 [P] [US2] Crear src/components/MatchCard.astro: hora o "Hora por confirmar", equipos ("Por definir" si son nulos), marcador si `played`, "W" si hay `walkover`, y fase
+- [X] T038 [US2] Implementar la función pura de selección de "hoy" y próximos en src/scripts/today.ts. La isla del cliente lee las dos listas embebidas: partidos desde ayer hasta +14 días y los 10 próximos pendientes sin límite de fecha, y muestra u oculta las tarjetas renderizadas por el servidor, sin framework (research D6)
+- [X] T039 [US2] Crear src/pages/index.astro: programación de hoy por disciplina y torneo con MatchCard, con las dos listas embebidas para la isla `today.ts` (research D6); sin JS muestra los partidos de la fecha del build. Incluir accesos a `/torneos/`
 
 **Checkpoint**: US1 y US2 funcionan de forma independiente
 
