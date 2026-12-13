@@ -144,15 +144,15 @@ implementación y deben fallar primero.
 
 ### Tests for User Story 3
 
-- [ ] T040 [P] [US3] Escribir pruebas de agrupación (próximos primero y luego resultados; por fecha y por `Match.phase`; "Fecha por confirmar" al final) en tests/unit/schedule.test.ts
-- [ ] T041 [P] [US3] Escribir la prueba e2e tests/e2e/schedule.spec.ts: el filtro `?equipo=` muestra solo los partidos de ese equipo y funciona al abrir la URL directamente
+- [X] T040 [P] [US3] Escribir pruebas de agrupación (próximos primero y luego resultados; por fecha y por `Match.phase`; "Fecha por confirmar" al final) en tests/unit/schedule.test.ts
+- [X] T041 [P] [US3] Escribir la prueba e2e tests/e2e/schedule.spec.ts: el filtro `?equipo=` muestra solo los partidos de ese equipo y funciona al abrir la URL directamente
 
 ### Implementation for User Story 3
 
-- [ ] T042 [US3] Implementar las funciones de agrupación de la programación en src/lib/domain/schedule.ts
-- [ ] T043 [P] [US3] Crear src/components/MatchList.astro con encabezados de fecha y fase y MatchCard por partido
-- [ ] T044 [P] [US3] Implementar la isla de filtro por equipo, sincronizada con `?equipo=` y accesible (select etiquetado), en src/scripts/team-filter.ts
-- [ ] T045 [US3] Crear src/pages/torneos/[torneo]/programacion.astro, generada solo si `schedule` está en `Tournament.sections`
+- [X] T042 [US3] Implementar las funciones de agrupación de la programación en src/lib/domain/schedule.ts
+- [X] T043 [P] [US3] Crear src/components/MatchList.astro con encabezados de fecha y fase y MatchCard por partido
+- [X] T044 [P] [US3] Implementar la isla de filtro por equipo, sincronizada con `?equipo=` y accesible (select etiquetado), en src/scripts/team-filter.ts
+- [X] T045 [US3] Crear src/pages/torneos/[torneo]/programacion.astro, generada solo si `schedule` está en `Tournament.sections`
 
 **Checkpoint**: US3 funciona sola sobre la base
 

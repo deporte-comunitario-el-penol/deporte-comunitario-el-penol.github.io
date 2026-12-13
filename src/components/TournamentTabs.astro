@@ -12,6 +12,7 @@ const { tournament, active } = Astro.props;
 /** Secciones con página propia. Se amplía a medida que se implementan las historias. */
 const ROUTES: Partial<Record<SectionKey, { label: string; path: string }>> = {
   standings: { label: 'Posiciones', path: '' },
+  schedule: { label: 'Programación', path: 'programacion/' },
 };
 const tabs = tournament.sections.flatMap((key) => {
   const r = ROUTES[key];

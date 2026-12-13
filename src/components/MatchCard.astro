@@ -20,6 +20,10 @@ const when = showDate
     ? formatTime(match.kickoff.time)
     : 'Hora por confirmar';
 const played = match.status === 'played';
+const teamSlugs = [match.homeTeamId, match.awayTeamId]
+  .map((id) => (id ? teams.get(id)?.slug : undefined))
+  .filter(Boolean)
+  .join(' ');
 const sides = [
   { team: name(match.homeTeamId), goals: match.homeGoals, w: match.walkover === 'home' },
   { team: name(match.awayTeamId), goals: match.awayGoals, w: match.walkover === 'away' },
@@ -32,6 +36,7 @@ const sides = [
   data-date={match.kickoff?.date ?? ''}
   data-time={match.kickoff?.time ?? ''}
   data-pending={String(!played)}
+  data-teams={teamSlugs}
   hidden={hidden}
 >
   <header class="mb-2 flex items-baseline justify-between gap-2 text-sm">

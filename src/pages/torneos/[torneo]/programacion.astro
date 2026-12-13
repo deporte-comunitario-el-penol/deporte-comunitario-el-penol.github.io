@@ -1,0 +1,80 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import MatchList from '@/components/MatchList.astro';
+import TournamentTabs from '@/components/TournamentTabs.astro';
+import StatusNotice from '@/components/StatusNotice.astro';
+import { getTournaments, teamsById } from '@/lib/snapshot';
+import { groupSchedule } from '@/lib/domain/schedule';
+import type { Tournament } from '@/lib/domain/schema';
+
+export function getStaticPaths() {
+  return getTournaments()
+    .filter((t) => t.sections.includes('schedule'))
+    .map((tournament) => ({ params: { torneo: tournament.slug }, props: { tournament } }));
+}
+
+interface Props {
+  tournament: Tournament;
+}
+const { tournament } = Astro.props;
+const teams = teamsById(tournament);
+const schedule = groupSchedule(tournament.matches);
+const options = [...tournament.teams].sort((a, b) => a.name.localeCompare(b.name, 'es'));
+---
+
+<BaseLayout
+  title={`Programación · ${tournament.name}`}
+  description={`Programación y resultados de ${tournament.name} (${tournament.discipline}), El Peñol.`}
+  updatedAt={tournament.updatedAt}
+>
+  <p class="text-sm font-medium text-ink-muted">{tournament.discipline}</p>
+  <h1 class="mb-3 text-2xl font-bold">{tournament.name}</h1>
+  <StatusNotice tournament={tournament} />
+  <TournamentTabs tournament={tournament} active="schedule" />
+
+  <div class="mb-4" hidden>
+    <label for="filtro-equipo" class="mb-1 block text-sm font-medium">Filtrar por equipo</label>
+    <select
+      id="filtro-equipo"
+      data-team-filter
+      class="min-h-11 w-full rounded-lg border border-line bg-surface px-3 sm:w-80"
+    >
+      <option value="">Todos los equipos</option>
+      {options.map((t) => <option value={t.slug}>{t.name}</option>)}
+    </select>
+    <p data-filter-status role="status" aria-live="polite" class="mt-1 text-sm text-ink-muted"></p>
+  </div>
+
+  <div data-schedule>
+    {
+      schedule.upcoming.length > 0 && (
+        <section data-group class="mb-6">
+          <h2 class="mb-2 text-xl font-bold">Próximos partidos</h2>
+          <MatchList days={schedule.upcoming} teams={teams} />
+        </section>
+      )
+    }
+    {
+      schedule.results.length > 0 && (
+        <section data-group class="mb-6">
+          <h2 class="mb-2 text-xl font-bold">Resultados</h2>
+          <MatchList days={schedule.results} teams={teams} />
+        </section>
+      )
+    }
+    {
+      schedule.undated && (
+        <section data-group class="mb-6">
+          <h2 class="mb-2 text-xl font-bold">Sin fecha</h2>
+          <MatchList days={[schedule.undated]} teams={teams} />
+        </section>
+      )
+    }
+  </div>
+  <p data-filter-empty hidden class="text-ink-muted">Este equipo no tiene partidos publicados.</p>
+</BaseLayout>
+
+<script>
+  import { initTeamFilter } from '@/scripts/team-filter';
+  initTeamFilter();
+</script>
