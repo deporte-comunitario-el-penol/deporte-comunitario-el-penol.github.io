@@ -19,7 +19,7 @@ interface Props {
 
 const { title, description = 'Torneos de Deporte Comunitario de El Peñol: posiciones, partidos y estadísticas.', updatedAt } =
   Astro.props;
-const siteName = 'Torneos El Peñol';
+const siteName = 'Deporte Comunitario El Peñol';
 const fullTitle = title === siteName ? title : `${title} · ${siteName}`;
 
 const current = Astro.url.pathname;

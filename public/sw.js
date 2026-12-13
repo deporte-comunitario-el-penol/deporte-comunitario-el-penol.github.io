@@ -1,10 +1,10 @@
 /*
- * Service worker de Torneos El Peñol (research D7). Sin dependencias.
+ * Service worker de Deporte Comunitario El Peñol (research D7). Sin dependencias.
  * - Precache del "app shell".
  * - HTML y /data/: network-first con respaldo en caché (modo sin conexión, FR-020).
  * - /_astro/, /icons/, /media/: cache-first (nombres con hash o estables).
  */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = `shell-${VERSION}`;
 const PAGES = `pages-${VERSION}`;
 const ASSETS = `assets-${VERSION}`;
