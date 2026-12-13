@@ -1,0 +1,16 @@
+---
+/** Contenedor del aviso de modo sin conexión; lo controla src/scripts/offline.ts. */
+---
+
+<p
+  data-offline-banner
+  role="status"
+  hidden
+  class="mb-4 rounded-lg border border-amber-400 bg-amber-50 p-3 text-sm font-medium text-amber-950 dark:bg-amber-950 dark:text-amber-100"
+>
+</p>
+
+<script>
+  import { initOfflineBanner } from '@/scripts/offline';
+  initOfflineBanner();
+</script>

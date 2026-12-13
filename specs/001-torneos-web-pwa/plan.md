@@ -22,7 +22,7 @@ y Astro genera HTML estático que se publica en GitHub Pages. Ver [research.md](
 **Language/Version**: TypeScript 5.x (strict) sobre Node.js 24 LTS
 
 **Primary Dependencies**: Astro (salida estática), Tailwind CSS, `@notionhq/client`, Zod,
-`@vite-pwa/astro` (Workbox), `sharp` (optimización de imágenes, ya incluido por Astro).
+service worker propio sin dependencias (research D7), `sharp` (optimización de imágenes, ya incluido por Astro).
 Dev: `tsx`, ESLint/Prettier (+ plugins de Astro), Vitest, Playwright, `@axe-core/playwright`
 (justificadas en research D11–D12)
 

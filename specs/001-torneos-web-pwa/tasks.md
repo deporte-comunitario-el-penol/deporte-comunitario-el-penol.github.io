@@ -191,14 +191,14 @@ implementación y deben fallar primero.
 
 ### Tests for User Story 5
 
-- [ ] T050 [P] [US5] Escribir la prueba e2e tests/e2e/pwa.spec.ts: el manifest es válido (nombre, íconos maskable, `start_url` con base path), el service worker se registra, y la portada visitada carga en modo offline con el aviso "Sin conexión"
+- [X] T050 [P] [US5] Escribir la prueba e2e tests/e2e/pwa.spec.ts: el manifest es válido (nombre, íconos maskable, `start_url` con base path), el service worker se registra, y la portada visitada carga en modo offline con el aviso "Sin conexión"
 
 ### Implementation for User Story 5
 
-- [ ] T051 [US5] Configurar `@vite-pwa/astro` en astro.config.mjs: manifest en español, theme color, precache del app shell y network-first para HTML con fallback a caché (research D7)
-- [ ] T052 [P] [US5] Generar los íconos PWA (192, 512, maskable, apple-touch-icon) en public/icons/ y enlazarlos en src/layouts/BaseLayout.astro
-- [ ] T053 [P] [US5] Implementar la isla del aviso "Sin conexión · datos del <fecha>" en src/scripts/offline.ts y src/components/OfflineBanner.astro (FR-020)
-- [ ] T054 [US5] Crear src/pages/instalar.astro con instrucciones paso a paso para Android (Chrome) y iPhone (Safari: Compartir → Agregar a inicio), y botón de instalación cuando el navegador lo ofrezca (FR-019)
+- [X] T051 [US5] Crear el service worker public/sw.js y el manifest public/manifest.webmanifest (en español, theme color), con precache del app shell, network-first para HTML con fallback a caché y cache-first para assets con hash, y registrarlo desde src/layouts/BaseLayout.astro (research D7)
+- [X] T052 [P] [US5] Generar los íconos PWA (192, 512, maskable, apple-touch-icon) en public/icons/ y enlazarlos en src/layouts/BaseLayout.astro
+- [X] T053 [P] [US5] Implementar la isla del aviso "Sin conexión · datos del <fecha>" en src/scripts/offline.ts y src/components/OfflineBanner.astro (FR-020)
+- [X] T054 [US5] Crear src/pages/instalar.astro con instrucciones paso a paso para Android (Chrome) y iPhone (Safari: Compartir → Agregar a inicio), y botón de instalación cuando el navegador lo ofrezca (FR-019)
 
 **Checkpoint**: US5 funciona sobre la base
 

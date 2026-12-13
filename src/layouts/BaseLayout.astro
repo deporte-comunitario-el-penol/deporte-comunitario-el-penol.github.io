@@ -5,6 +5,7 @@
  */
 import '../styles/global.css';
 import UpdatedAt from '@/components/UpdatedAt.astro';
+import OfflineBanner from '@/components/OfflineBanner.astro';
 import { url } from '@/lib/url';
 
 interface Props {
@@ -38,6 +39,12 @@ const nav = [
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:locale" content="es_CO" />
+    <link rel="manifest" href={url('manifest.webmanifest')} />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={url('icons/apple-touch-icon.png')} />
+    <meta name="apple-mobile-web-app-title" content="Torneos" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <slot name="head" />
   </head>
   <body class="min-h-dvh pb-20 md:pb-0">
@@ -68,6 +75,7 @@ const nav = [
     </header>
 
     <main id="contenido" class="mx-auto max-w-5xl px-4 py-4">
+      <OfflineBanner />
       <slot />
     </main>
 
@@ -108,5 +116,12 @@ const nav = [
         }
       </ul>
     </nav>
+    <script>
+      if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+        addEventListener('load', () => {
+          navigator.serviceWorker.register(`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}sw.js`).catch(() => {});
+        });
+      }
+    </script>
   </body>
 </html>

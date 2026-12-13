@@ -147,10 +147,15 @@ un token real y se validan en la primera tarea de implementación.
 
 ### D7. PWA y modo sin conexión
 
-- **Decision**: `@vite-pwa/astro` (Workbox): precache del "app shell" (CSS, JS, íconos, portada,
-  lista de torneos) y estrategia *network-first* para las páginas HTML (cae a caché sin
-  conexión). Manifest en español con íconos "maskable". Página `/instalar/` con instrucciones
-  para Android e iOS.
+- **Decision** (revisada en implementación, 2026-12-13): service worker propio y pequeño
+  (`public/sw.js`, sin dependencias): precache del "app shell" (portada, lista de torneos,
+  `/instalar/`, manifest, íconos), *network-first* para las páginas HTML y `/data/` (cae a caché
+  sin conexión) y *cache-first* para `/_astro/*` y `/media/*` (nombres con hash, inmutables).
+  Manifest en español (`public/manifest.webmanifest`) con íconos "maskable". Página `/instalar/`
+  con instrucciones para Android e iOS.
+- **Por qué se descartó `@vite-pwa/astro`**: su v2 (única compatible con Astro 7) depende de
+  `@unplugin-pwa/*` 0.0.x y de forks nuevos de Workbox; para un sitio estático con dos
+  estrategias de caché, ~60 líneas propias son más simples y auditables (principio VI).
 - **Rationale**: FR-019/FR-020 y principio IV. El código no usa APIs exclusivas del navegador, así
   que es compatible con Capacitor en el futuro.
 

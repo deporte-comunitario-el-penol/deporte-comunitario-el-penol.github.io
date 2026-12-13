@@ -1,0 +1,68 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { url } from '@/lib/url';
+
+const step = 'flex gap-3';
+const num = 'flex size-7 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-accent-ink';
+---
+
+<BaseLayout title="Instalar la app" description="Cómo instalar Torneos El Peñol en tu celular Android o iPhone.">
+  <div class="flex items-center gap-3">
+    <img src={url('icons/icon-192.png')} alt="" width="56" height="56" class="rounded-xl" />
+    <div>
+      <h1 class="text-2xl font-bold">Instalar la app</h1>
+      <p class="text-ink-muted">Gratis, sin tienda de aplicaciones y sin registrarte.</p>
+    </div>
+  </div>
+
+  <p data-installed hidden role="status" class="mt-4 rounded-lg bg-brand-50 p-3 font-medium text-brand-800">
+    ✓ Ya tienes la app instalada.
+  </p>
+
+  <button
+    data-install-button
+    hidden
+    type="button"
+    class="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-accent px-5 text-lg font-semibold text-accent-ink sm:w-auto"
+  >
+    Instalar ahora
+  </button>
+
+  <p class="mt-4">
+    Queda en la pantalla de inicio con su propio ícono, se abre como una app y muestra las páginas que ya
+    visitaste aunque no tengas conexión.
+  </p>
+
+  <div class="mt-6 grid gap-6 md:grid-cols-2">
+    <section data-platform="android" class="rounded-lg border border-line p-4" aria-labelledby="android">
+      <h2 id="android" class="mb-3 text-lg font-bold">Android (Chrome)</h2>
+      <ol class="space-y-3">
+        <li class={step}><span class={num}>1</span><span>Abre esta página en <strong>Chrome</strong>.</span></li>
+        <li class={step}>
+          <span class={num}>2</span><span>Toca el botón <strong>Instalar ahora</strong> de arriba, o el menú <strong>⋮</strong> (arriba a la derecha).</span>
+        </li>
+        <li class={step}>
+          <span class={num}>3</span><span>Elige <strong>Instalar app</strong> (o <strong>Agregar a la pantalla principal</strong>) y confirma.</span>
+        </li>
+      </ol>
+    </section>
+
+    <section data-platform="ios" class="rounded-lg border border-line p-4" aria-labelledby="ios">
+      <h2 id="ios" class="mb-3 text-lg font-bold">iPhone (Safari)</h2>
+      <ol class="space-y-3">
+        <li class={step}><span class={num}>1</span><span>Abre esta página en <strong>Safari</strong>.</span></li>
+        <li class={step}>
+          <span class={num}>2</span><span>Toca <strong>Compartir</strong> (el cuadrado con la flecha hacia arriba, abajo en la pantalla).</span>
+        </li>
+        <li class={step}>
+          <span class={num}>3</span><span>Desliza y elige <strong>Agregar a inicio</strong>; luego toca <strong>Agregar</strong>.</span>
+        </li>
+      </ol>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import { initInstall } from '@/scripts/install';
+  initInstall();
+</script>

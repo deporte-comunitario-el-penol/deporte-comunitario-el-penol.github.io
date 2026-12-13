@@ -12,7 +12,8 @@ export default tseslint.config(
       'coverage/',
       'playwright-report/',
       'test-results/',
-      'public/',
+      'public/media/',
+      'public/data/',
       '.specify/',
       '.claude/',
       '**/*.min.js',
@@ -23,6 +24,10 @@ export default tseslint.config(
   ...astro.configs.recommended,
   {
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
+  {
+    files: ['public/sw.js'],
+    languageOptions: { globals: { ...globals.serviceworker } },
   },
   {
     rules: {
