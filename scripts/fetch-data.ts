@@ -21,6 +21,7 @@ import { buildTournament, BlockingError, normalizeId, type SourceData } from '..
 import { applyFallback, readPrevious, type Outcome } from '../src/lib/domain/fallback';
 import { SCHEMA_VERSION, SnapshotSchema, type ContentSection, type Issue, type Snapshot } from '../src/lib/domain/schema';
 import { SlugRegistry, slugify } from '../src/lib/slug';
+import { renderIssue, tournamentChanges, type DataReport } from '../src/lib/domain/report';
 
 const ROOT = process.cwd();
 const BASE_PATH = (process.env.BASE_PATH ?? '/').replace(/\/?$/, '/');
@@ -259,9 +260,14 @@ async function main() {
   await writeJson(join(ROOT, 'src/data/snapshot.json'), snapshot);
   await writeJson(join(ROOT, 'public/data/snapshot.json'), snapshot);
   await writeJson(join(ROOT, 'public/data/manifest.json'), manifest);
-  const report = {
+  const previousSnapshot = readPrevious(previousRaw).snapshot;
+  const changes = tournamentChanges(previousSnapshot, snapshot);
+  if (changes?.added.length) console.log(`Torneos agregados: ${changes.added.join(', ')}`);
+  if (changes?.removed.length) console.log(`Torneos quitados: ${changes.removed.join(', ')}`);
+  const report: DataReport = {
     generatedAt: now,
-    previousSnapshot: readPrevious(previousRaw).snapshot !== null,
+    previousSnapshot: previousSnapshot !== null,
+    changes,
     tournaments: snapshot.tournaments.map((t) => ({
       name: t.name,
       status: t.status,
@@ -272,6 +278,11 @@ async function main() {
     issues,
   };
   await writeJson(join(ROOT, 'data-report.json'), report);
+  // Cuerpo del issue de avisos (lo usa el workflow); vacío = no hay problemas.
+  const runUrl = process.env.GITHUB_RUN_ID
+    ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`
+    : undefined;
+  await writeFile(join(ROOT, 'data-report.md'), renderIssue(report, runUrl) ?? '');
 
   const withData = snapshot.tournaments.filter((t) => t.status !== 'empty').length;
   const errors = issues.filter((i) => i.severity === 'error').length;

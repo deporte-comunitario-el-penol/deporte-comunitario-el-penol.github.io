@@ -8,6 +8,7 @@ src/data/snapshot.json
 public/media/
 public/data/
 data-report.json
+data-report.md
 playwright-report/
 test-results/
 coverage/

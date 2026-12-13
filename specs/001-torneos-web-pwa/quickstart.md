@@ -60,3 +60,21 @@ Esperado: todo en verde; `npm test` cubre los casos de [notion-mapping](./contra
   torneo y propiedad.
 - **Workflow programado desactivado** (GitHub lo hace tras 60 días sin actividad): *Actions →
   Deploy → Enable workflow*. El propio workflow intenta prevenirlo (research D9).
+
+## 6. Resultados de la validación (2026-12-13, sitio publicado)
+
+Sitio: https://deporte-comunitario-el-penol.github.io/ — 11 torneos, 193 páginas.
+
+| # | Resultado |
+|---|---|
+| 1 | ✅ Tablas por grupo y etapa como en Notion. Sin scroll horizontal de página en las 193 páginas a 360 px y 1280 px |
+| 2 | ✅ Programación de hoy por disciplina y hora; sin partidos hoy → próximos (también cubierto por e2e con reloj fijo) |
+| 3 | ⚠️ Cada publicación tarda entre 1,5 y 7 min (lectura de Notion + build + despliegue), así que *Run workflow* cumple SC-004 la mayoría de las veces. Pendiente: en las primeras 7 h del repo GitHub no ejecutó ninguna corrida programada (cron); hay que confirmar que empiece a correr |
+| 4 | ✅ Con fixtures (`npm test`): el torneo inválido queda `stale` y los demás se publican. El issue de avisos queda pendiente de habilitar en el workflow |
+| 5 | ⏳ Manual en un teléfono real (no automatizable aquí). El service worker y el aviso "Sin conexión" se prueban en `tests/e2e/pwa.spec.ts` |
+| 6 | ✅ Lighthouse móvil: portada Performance 100 · Accessibility 100 (FCP/LCP 0,9 s); torneo Campo Pueblo Performance 93 · Accessibility 100 (LCP 0,9 s). JS de cliente ≈ 2 KB comprimido por página. Una primera medición en frío dio 63 en la portada por un TTFB de 4,3 s de GitHub Pages (caché del CDN vacía), no por la página |
+| 7 | ✅ El token no aparece en ninguno de los 201 recursos de texto del sitio publicado (HTML, JS, JSON, manifest, SW) ni en el log del último despliegue |
+
+Accesibilidad (axe, WCAG 2.1 AA): `tests/e2e/a11y.spec.ts` recorre todas las rutas del fixture en
+modo claro y oscuro (92 pruebas en verde). Sobre los datos reales se encontró y corrigió un único
+problema: el texto "(PDF)" del botón de reglamento tenía contraste insuficiente.
