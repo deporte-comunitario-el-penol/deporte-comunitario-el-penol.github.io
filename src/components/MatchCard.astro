@@ -2,6 +2,7 @@
 /** Tarjeta de partido: hora, equipos ("Por definir"), marcador si se jugó, "Por W" y fase. */
 import type { Match, Team } from '@/lib/domain/schema';
 import { formatKickoff, formatTime } from '@/lib/format';
+import { teamUrl } from '@/lib/url';
 
 interface Props {
   match: Match;
@@ -11,8 +12,14 @@ interface Props {
   /** Contexto extra (p. ej. nombre del torneo en "próximos"). */
   context?: string;
   hidden?: boolean;
+  /** Con el torneo, los nombres de equipo enlazan a su ficha (US7). */
+  tournamentSlug?: string;
 }
-const { match, teams, showDate = false, context, hidden = false } = Astro.props;
+const { match, teams, showDate = false, context, hidden = false, tournamentSlug } = Astro.props;
+const href = (id: string | null) => {
+  const slug = id ? teams.get(id)?.slug : undefined;
+  return tournamentSlug && slug ? teamUrl(tournamentSlug, slug) : null;
+};
 const name = (id: string | null) => (id ? (teams.get(id)?.name ?? 'Por definir') : 'Por definir');
 const when = showDate
   ? formatKickoff(match.kickoff)
@@ -25,8 +32,8 @@ const teamSlugs = [match.homeTeamId, match.awayTeamId]
   .filter(Boolean)
   .join(' ');
 const sides = [
-  { team: name(match.homeTeamId), goals: match.homeGoals, w: match.walkover === 'home' },
-  { team: name(match.awayTeamId), goals: match.awayGoals, w: match.walkover === 'away' },
+  { team: name(match.homeTeamId), href: href(match.homeTeamId), goals: match.homeGoals, w: match.walkover === 'home' },
+  { team: name(match.awayTeamId), href: href(match.awayTeamId), goals: match.awayGoals, w: match.walkover === 'away' },
 ];
 ---
 
@@ -48,7 +55,13 @@ const sides = [
       sides.map((s) => (
         <li class="flex items-center justify-between gap-2">
           <span class="min-w-0 truncate" title={s.team}>
-            {s.team}
+            {s.href ? (
+              <a href={s.href} class="hover:text-accent hover:underline">
+                {s.team}
+              </a>
+            ) : (
+              s.team
+            )}
             {s.w && (
               <abbr title="Ganó por W (no presentación del rival)" class="ml-1 rounded bg-surface-2 px-1 text-xs font-bold no-underline">
                 Por W

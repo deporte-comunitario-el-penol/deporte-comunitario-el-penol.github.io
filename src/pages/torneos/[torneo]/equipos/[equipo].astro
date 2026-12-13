@@ -1,0 +1,161 @@
+---
+/** Ficha de un equipo en su torneo (US7, FR-016): posición, partidos, goleadores y tarjetas. */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import MatchList from '@/components/MatchList.astro';
+import StatList from '@/components/StatList.astro';
+import CardBadge from '@/components/CardBadge.astro';
+import { getTournaments, teamsById } from '@/lib/snapshot';
+import { teamView, type TeamView } from '@/lib/domain/team-view';
+import { formatKickoff } from '@/lib/format';
+import type { Tournament } from '@/lib/domain/schema';
+import { url } from '@/lib/url';
+
+export function getStaticPaths() {
+  return getTournaments().flatMap((tournament) =>
+    tournament.teams.map((team) => ({
+      params: { torneo: tournament.slug, equipo: team.slug },
+      props: { tournament, view: teamView(tournament, team.slug)! },
+    })),
+  );
+}
+
+interface Props {
+  tournament: Tournament;
+  view: TeamView;
+}
+const { tournament, view } = Astro.props;
+const { team, standing, schedule, scorers, cards } = view;
+const teams = teamsById(tournament);
+const players = new Map(tournament.players.map((p) => [p.id, p]));
+const matches = new Map(tournament.matches.map((m) => [m.id, m]));
+const name = (id: string | null) => (id ? (teams.get(id)?.name ?? 'Por definir') : 'Por definir');
+
+const where = [standing?.group.stage, standing?.group.name ?? (team.group ? `Grupo ${team.group}` : null)]
+  .filter(Boolean)
+  .join(' · ');
+const r = standing?.row;
+const stats = r
+  ? [
+      { abbr: 'PTS', title: 'Puntos', value: r.points, strong: true },
+      { abbr: 'PJ', title: 'Partidos jugados', value: r.played },
+      { abbr: 'PG', title: 'Partidos ganados', value: r.won },
+      { abbr: 'PE', title: 'Partidos empatados', value: r.drawn },
+      { abbr: 'PP', title: 'Partidos perdidos', value: r.lost },
+      { abbr: 'GF', title: 'Goles a favor', value: r.goalsFor },
+      { abbr: 'GC', title: 'Goles en contra', value: r.goalsAgainst },
+      { abbr: 'DG', title: 'Diferencia de goles', value: r.goalDiff > 0 ? `+${r.goalDiff}` : r.goalDiff },
+    ]
+  : [];
+const totalCards = team.cards.yellow + team.cards.blue + team.cards.red;
+const scorerItems = scorers.map((p) => ({ id: p.id, name: p.name, team: null, value: p.goals }));
+---
+
+<BaseLayout
+  title={`${team.name} · ${tournament.name}`}
+  description={`${team.name} en ${tournament.name}: posición, partidos, goleadores y tarjetas.`}
+  updatedAt={tournament.updatedAt}
+>
+  <nav aria-label="Ruta" class="mb-2 text-sm">
+    <a href={url(`torneos/${tournament.slug}/`)} class="font-medium text-accent hover:underline">
+      ← {tournament.name}
+    </a>
+  </nav>
+  <p class="text-sm font-medium text-ink-muted">{tournament.discipline}</p>
+  <h1 class="text-2xl font-bold">{team.name}</h1>
+  {
+    standing && (
+      <p class="mt-1 mb-4 text-ink-muted" data-team-position>
+        <span class="font-semibold text-ink">{standing.row.position}.º</span> en la tabla{where && ` · ${where}`}
+      </p>
+    )
+  }
+
+  {
+    stats.length > 0 && (
+      <dl class="mb-6 grid grid-cols-4 gap-2 sm:grid-cols-8" aria-label="Estadísticas en la tabla de posiciones">
+        {stats.map((s) => (
+          <div class="rounded-lg border border-line bg-surface-2 px-2 py-2 text-center">
+            <dt class="text-xs text-ink-muted">
+              <abbr title={s.title} class="no-underline">
+                {s.abbr}
+              </abbr>
+            </dt>
+            <dd class:list={['text-lg tabular-nums', s.strong ? 'font-bold' : 'font-semibold']}>{s.value}</dd>
+          </div>
+        ))}
+      </dl>
+    )
+  }
+
+  <section class="mb-6" aria-labelledby="partidos">
+    <h2 id="partidos" class="mb-2 text-xl font-bold">Partidos</h2>
+    {
+      schedule.upcoming.length + schedule.results.length === 0 && !schedule.undated ? (
+        <p class="text-ink-muted">Aún no hay partidos publicados.</p>
+      ) : (
+        <>
+          {schedule.upcoming.length > 0 && (
+            <>
+              <h3 class="mt-3 mb-1 text-lg font-semibold">Próximos</h3>
+              <MatchList days={schedule.upcoming} teams={teams} tournamentSlug={tournament.slug} />
+            </>
+          )}
+          {schedule.results.length > 0 && (
+            <>
+              <h3 class="mt-3 mb-1 text-lg font-semibold">Resultados</h3>
+              <MatchList days={schedule.results} teams={teams} tournamentSlug={tournament.slug} />
+            </>
+          )}
+          {schedule.undated && (
+            <>
+              <h3 class="mt-3 mb-1 text-lg font-semibold">Sin fecha</h3>
+              <MatchList days={[schedule.undated]} teams={teams} tournamentSlug={tournament.slug} />
+            </>
+          )}
+        </>
+      )
+    }
+  </section>
+
+  <section class="mb-6" aria-labelledby="goleadores">
+    <h2 id="goleadores" class="mb-2 text-xl font-bold">Goleadores</h2>
+    <StatList items={scorerItems} metric="Goles" empty="Aún no tiene goles registrados." />
+  </section>
+
+  <section class="mb-6" aria-labelledby="tarjetas">
+    <h2 id="tarjetas" class="mb-2 text-xl font-bold">Tarjetas</h2>
+    {
+      totalCards === 0 && cards.length === 0 ? (
+        <p class="text-ink-muted">Sin tarjetas.</p>
+      ) : (
+        <>
+          {totalCards > 0 && (
+            <p class="mb-3 flex flex-wrap gap-1" aria-label="Total de tarjetas">
+              {team.cards.yellow > 0 && <CardBadge type="yellow" count={team.cards.yellow} />}
+              {team.cards.blue > 0 && <CardBadge type="blue" count={team.cards.blue} />}
+              {team.cards.red > 0 && <CardBadge type="red" count={team.cards.red} />}
+            </p>
+          )}
+          {cards.length > 0 && (
+            <ul class="divide-y divide-line rounded-lg border border-line">
+              {cards.map((c) => {
+                const m = c.matchId ? matches.get(c.matchId) : undefined;
+                return (
+                  <li class="flex min-h-12 flex-wrap items-center gap-2 px-3 py-2">
+                    <CardBadge type={c.type} />
+                    <span class="font-medium">{(c.playerId && players.get(c.playerId)?.name) || 'Jugador sin registrar'}</span>
+                    {m && (
+                      <span class="text-sm text-ink-muted">
+                        vs {name(m.homeTeamId === team.id ? m.awayTeamId : m.homeTeamId)} · {formatKickoff(m.kickoff)}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </>
+      )
+    }
+  </section>
+</BaseLayout>

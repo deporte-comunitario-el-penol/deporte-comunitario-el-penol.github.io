@@ -55,19 +55,19 @@ const options = [...tournament.teams].sort((a, b) => a.name.localeCompare(b.name
           {schedule.upcoming.length > 0 && (
             <section data-group class="mb-6">
               <H class="mb-2 text-xl font-bold">Próximos partidos</H>
-              <MatchList days={schedule.upcoming} teams={teams} />
+              <MatchList days={schedule.upcoming} teams={teams} tournamentSlug={tournament.slug} />
             </section>
           )}
           {schedule.results.length > 0 && (
             <section data-group class="mb-6">
               <H class="mb-2 text-xl font-bold">Resultados</H>
-              <MatchList days={schedule.results} teams={teams} />
+              <MatchList days={schedule.results} teams={teams} tournamentSlug={tournament.slug} />
             </section>
           )}
           {schedule.undated && (
             <section data-group class="mb-6">
               <H class="mb-2 text-xl font-bold">Sin fecha</H>
-              <MatchList days={[schedule.undated]} teams={teams} />
+              <MatchList days={[schedule.undated]} teams={teams} tournamentSlug={tournament.slug} />
             </section>
           )}
           {stage && schedule.upcoming.length + schedule.results.length === 0 && !schedule.undated && (

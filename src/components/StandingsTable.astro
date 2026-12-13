@@ -6,14 +6,17 @@
  */
 import type { Group, Team } from '@/lib/domain/schema';
 import { slugify } from '@/lib/slug';
+import { teamUrl } from '@/lib/url';
 
 interface Props {
   group: Group;
   teams: Map<string, Team>;
   /** Encabezado del grupo (h2/h3) */
   headingLevel?: 2 | 3 | 4;
+  /** Con el torneo, cada equipo enlaza a su ficha (US7). */
+  tournamentSlug?: string;
 }
-const { group, teams, headingLevel = 2 } = Astro.props;
+const { group, teams, headingLevel = 2, tournamentSlug } = Astro.props;
 const Heading = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
 const showFairPlay = group.standings.some((r) => r.fairPlay !== null);
 const caption = [group.stage, group.name].filter(Boolean).join(' · ') || 'Tabla de posiciones';
@@ -70,7 +73,13 @@ const fmt = (key: string, v: unknown) =>
                     class="sticky left-8 z-10 max-w-[9.5rem] truncate bg-surface px-2 py-2.5 text-left font-medium sm:max-w-none"
                     title={team?.name}
                   >
-                    {team?.name ?? 'Equipo'}
+                    {team && tournamentSlug ? (
+                      <a href={teamUrl(tournamentSlug, team.slug)} class="hover:text-accent hover:underline">
+                        {team.name}
+                      </a>
+                    ) : (
+                      (team?.name ?? 'Equipo')
+                    )}
                   </th>
                   {cols.map((c) => (
                     <td class:list={['px-2 py-2.5 text-center', c.strong && 'font-bold']}>{fmt(c.key, r[c.key])}</td>

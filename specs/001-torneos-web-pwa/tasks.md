@@ -237,13 +237,13 @@ actualización y verlos en la portada en el mismo orden; quitarlos y ver que des
 
 ### Tests for User Story 7
 
-- [ ] T062 [P] [US7] Escribir pruebas de la vista de equipo (posición y grupo; partidos jugados y pendientes; jugadores con goles; tarjetas del equipo) en tests/unit/team-view.test.ts
+- [X] T062 [P] [US7] Escribir pruebas de la vista de equipo (posición y grupo; partidos jugados y pendientes; jugadores con goles; tarjetas del equipo) en tests/unit/team-view.test.ts
 
 ### Implementation for User Story 7
 
-- [ ] T063 [US7] Implementar el selector de la vista de equipo en src/lib/domain/team-view.ts
-- [ ] T064 [US7] Crear src/pages/torneos/[torneo]/equipos/[equipo].astro con posición, grupo, MatchList de sus partidos, goleadores (StatList) y tarjetas (CardBadge) (FR-016)
-- [ ] T065 [US7] Enlazar los nombres de equipo a su ficha en src/components/StandingsTable.astro, src/components/MatchCard.astro y src/components/StatList.astro
+- [X] T063 [US7] Implementar el selector de la vista de equipo en src/lib/domain/team-view.ts
+- [X] T064 [US7] Crear src/pages/torneos/[torneo]/equipos/[equipo].astro con posición, grupo, MatchList de sus partidos, goleadores (StatList) y tarjetas (CardBadge) (FR-016)
+- [X] T065 [US7] Enlazar los nombres de equipo a su ficha en src/components/StandingsTable.astro, src/components/MatchCard.astro y src/components/StatList.astro
 
 **Checkpoint**: Todas las historias funcionan
 

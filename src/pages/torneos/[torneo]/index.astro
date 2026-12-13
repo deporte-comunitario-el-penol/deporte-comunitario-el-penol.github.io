@@ -39,7 +39,7 @@ const sections = groupByStage(groups);
         sections.map((s) => (
           <StageBlock stage={multiStage ? s.stage : null}>
             {s.groups.map((group) => (
-              <StandingsTable group={group} teams={teams} headingLevel={multiStage ? 3 : 2} />
+              <StandingsTable group={group} teams={teams} headingLevel={multiStage ? 3 : 2} tournamentSlug={tournament.slug} />
             ))}
           </StageBlock>
         ))

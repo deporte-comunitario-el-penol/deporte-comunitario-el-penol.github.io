@@ -41,7 +41,7 @@ const upcoming = disciplines
   .flatMap((d) => d.tournaments.flatMap(({ tournament, teams }) =>
     tournament.matches
       .filter((m) => m.status === 'scheduled' && m.kickoff && m.kickoff.date >= from)
-      .map((match) => ({ match, teams, context: `${tournament.name}` })),
+      .map((match) => ({ match, teams, slug: tournament.slug, context: `${tournament.name}` })),
   ))
   .sort((a, b) => compareMatches(a.match, b.match))
   .slice(0, UPCOMING_LIMIT * 2);
@@ -76,7 +76,7 @@ const contentSections = getHome().sections.filter((s) => s.kind !== 'sponsors');
               <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 [&>li:has(>[hidden])]:hidden">
                 {[...window].sort(compareMatches).map((m) => (
                   <li>
-                    <MatchCard match={m} teams={teams} hidden={!(isToday && visible.has(m.id))} />
+                    <MatchCard match={m} teams={teams} tournamentSlug={tournament.slug} hidden={!(isToday && visible.has(m.id))} />
                   </li>
                 ))}
               </ul>
@@ -94,7 +94,7 @@ const contentSections = getHome().sections.filter((s) => s.kind !== 'sponsors');
       {
         upcoming.map((u) => (
           <li>
-            <MatchCard match={u.match} teams={u.teams} context={u.context} showDate hidden={isToday || !visible.has(u.match.id)} />
+            <MatchCard match={u.match} teams={u.teams} tournamentSlug={u.slug} context={u.context} showDate hidden={isToday || !visible.has(u.match.id)} />
           </li>
         ))
       }

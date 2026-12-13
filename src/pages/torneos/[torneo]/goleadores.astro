@@ -3,6 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import TournamentHeader from '@/components/TournamentHeader.astro';
 import StatList from '@/components/StatList.astro';
 import { getTournaments, teamsById } from '@/lib/snapshot';
+import { teamUrl } from '@/lib/url';
 import type { Tournament } from '@/lib/domain/schema';
 import StageBlock from '@/components/StageBlock.astro';
 import { splitByStage, stagesOf } from '@/lib/domain/stages';
@@ -23,7 +24,7 @@ const players = new Map(tournament.players.map((p) => [p.id, p]));
 const ranked = tournament.scorers.flatMap((id) => {
   const p = players.get(id);
   return p
-    ? [{ id, stage: p.stage, name: p.name, team: p.teamId ? (teams.get(p.teamId)?.name ?? null) : null, value: p.goals }]
+    ? [{ id, stage: p.stage, name: p.name, team: p.teamId ? (teams.get(p.teamId)?.name ?? null) : null, teamHref: p.teamId && teams.get(p.teamId) ? teamUrl(tournament.slug, teams.get(p.teamId)!.slug) : null, value: p.goals }]
     : [];
 });
 const blocks = splitByStage(ranked, stagesOf(tournament));

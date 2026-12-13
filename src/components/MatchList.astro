@@ -8,8 +8,9 @@ import { formatDateLong } from '@/lib/format';
 interface Props {
   days: DayGroup[];
   teams: Map<string, Team>;
+  tournamentSlug?: string;
 }
-const { days, teams } = Astro.props;
+const { days, teams, tournamentSlug } = Astro.props;
 ---
 
 {
@@ -24,7 +25,7 @@ const { days, teams } = Astro.props;
           <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 [&>li:has(>[hidden])]:hidden">
             {p.matches.map((m) => (
               <li>
-                <MatchCard match={m} teams={teams} showDate={day.date === null} />
+                <MatchCard match={m} teams={teams} showDate={day.date === null} tournamentSlug={tournamentSlug} />
               </li>
             ))}
           </ul>
