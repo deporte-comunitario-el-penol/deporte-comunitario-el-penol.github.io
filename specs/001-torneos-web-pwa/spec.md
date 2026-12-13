@@ -8,6 +8,14 @@
 
 **Input**: User description: "Sitio web responsive (PWA) que muestra los torneos de Deporte Comunitario de El Peñol con la información de Notion: portada con programación de hoy por disciplina, noticias y patrocinadores; lista de torneos; y por cada torneo: tabla de posiciones por grupo, programación y resultados, goleadores, valla menos vencida, tarjetas y reglamento."
 
+## Clarifications
+
+### Session 2026-12-13
+
+- Q: ¿Se publica si una tarjeta está pagada y la nota del administrador? → A: Sí. El
+  administrador pidió mostrar `Pagada` y `Nota` en Tarjetas (la nota puede indicar las fechas de
+  sanción). FR-023 se ajusta en consecuencia.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Consultar la tabla de posiciones de un torneo (Priority: P1)
@@ -262,8 +270,10 @@ del torneo.
 - **FR-021**: Cada torneo y sección DEBE tener una dirección (URL) propia que se pueda compartir
   (p. ej. por WhatsApp) y abrir directamente.
 - **FR-022**: El sitio NO DEBE requerir registro ni inicio de sesión para ningún contenido.
-- **FR-023**: El sitio NO DEBE mostrar datos internos de administración que no sean visibles
-  en la página pública de Notion (p. ej. si una tarjeta está pagada).
+- **FR-023**: El sitio NO DEBE mostrar datos internos de administración, salvo los que el
+  administrador decidió publicar. De cada tarjeta se publican, además del tipo, jugador, equipo y
+  partido, si está **pagada** y su **nota** (p. ej. fechas de sanción por una roja). Cualquier
+  otra propiedad no listada en el mapeo no se publica.
 
 **Contenido dinámico**
 

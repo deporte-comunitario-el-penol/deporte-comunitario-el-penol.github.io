@@ -62,7 +62,8 @@ sin conexión con los últimos datos; límite de la API de Notion de ~3 req/s
 | Flujo SDD | spec.md y plan.md antes de código; pruebas de transformaciones; gates de CI | ✅ |
 
 **Re-check post-diseño (Phase 1)**: sin nuevas desviaciones. El modelo de datos y los contratos
-mantienen a la UI aislada de Notion (V) y excluyen datos internos como `Pagada` (FR-023).
+mantienen a la UI aislada de Notion (V) y solo publican las propiedades del mapeo; `Pagada` y `Nota` de tarjetas se publican por decisión
+del administrador (FR-023, 2026-12-13).
 
 ## Project Structure
 

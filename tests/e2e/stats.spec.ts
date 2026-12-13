@@ -24,6 +24,11 @@ test.describe('US4: estadísticas individuales', () => {
     await expect(match).toContainText('Azul');
     await expect(match).toContainText('Roja');
     await expect(match).toContainText('Jugador sin registrar');
+    await expect(match).toContainText('Pendiente de pago');
+    await expect(match).toContainText('Nota: 2 fechas de sanción');
+    const first = page.getByRole('article').filter({ hasText: 'La Meseta vs El Encano' });
+    await expect(first.getByText('Pagada', { exact: true })).toBeVisible();
+    await expect(page.getByText('1 tarjeta pendiente de pago')).toHaveCount(3);
   });
 
   test('las pestañas solo muestran secciones con datos', async ({ page }) => {

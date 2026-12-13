@@ -48,8 +48,10 @@ sobrantes. La lista de alias se completa en el spike con los 11 torneos (researc
 | Player.goalsConceded | Jugadores | 1.º propiedad del orden de la vista "Valla"; respaldo: `Goles en contra total`, `Goles en contra` | formula/rollup/number |
 | Card.type | Tarjetas | `Tarjeta` (valores con "amarilla"/"azul"/"roja") | select |
 | Card.playerId / teamId / matchId | Tarjetas | `Nombre`; `Equipo`, `Equipo para el JL`; `Partido` | relation (1) |
+| Card.paid | Tarjetas | `Pagada` | checkbox |
+| Card.note | Tarjetas | `Nota` | rich_text |
 
-**Nunca se leen**: `Pagada`, `Nota` u otras propiedades no listadas (FR-023).
+**Nunca se leen** propiedades no listadas en esta tabla (FR-023).
 
 ## Bloques de contenido soportados
 

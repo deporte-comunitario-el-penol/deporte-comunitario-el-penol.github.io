@@ -20,6 +20,9 @@ const teams = teamsById(tournament);
 const players = new Map(tournament.players.map((p) => [p.id, p]));
 const matches = new Map(tournament.matches.map((m) => [m.id, m]));
 const teamName = (id: string | null) => (id ? (teams.get(id)?.name ?? null) : null);
+// Tarjetas pendientes de pago por equipo
+const pending = new Map<string, number>();
+for (const c of tournament.cards) if (c.paid === false && c.teamId) pending.set(c.teamId, (pending.get(c.teamId) ?? 0) + 1);
 
 // Totales por equipo (conteos calculados por Notion)
 const totals = tournament.teams
@@ -73,6 +76,11 @@ for (const c of tournament.cards) {
                 {t.cards.blue > 0 && <CardBadge type="blue" count={t.cards.blue} />}
                 {t.cards.red > 0 && <CardBadge type="red" count={t.cards.red} />}
               </span>
+              {(pending.get(t.id) ?? 0) > 0 && (
+                <span class="w-full text-sm font-medium text-red-700 dark:text-red-300">
+                  {pending.get(t.id)} {pending.get(t.id) === 1 ? 'tarjeta pendiente' : 'tarjetas pendientes'} de pago
+                </span>
+              )}
             </li>
           ))}
         </ul>
@@ -90,10 +98,21 @@ for (const c of tournament.cards) {
           {g.when && <p class="mb-2 text-sm text-ink-muted">{g.when}</p>}
           <ul class="space-y-1.5">
             {g.cards.map((c) => (
-              <li class="flex flex-wrap items-center gap-2">
-                <CardBadge type={c.type} />
-                <span class="font-medium">{(c.playerId && players.get(c.playerId)?.name) || 'Jugador sin registrar'}</span>
-                {teamName(c.teamId) && <span class="text-sm text-ink-muted">{teamName(c.teamId)}</span>}
+              <li>
+                <div class="flex flex-wrap items-center gap-2">
+                  <CardBadge type={c.type} />
+                  <span class="font-medium">{(c.playerId && players.get(c.playerId)?.name) || 'Jugador sin registrar'}</span>
+                  {teamName(c.teamId) && <span class="text-sm text-ink-muted">{teamName(c.teamId)}</span>}
+                  {c.paid === true && (
+                    <span class="rounded border border-line px-1.5 py-0.5 text-xs font-medium text-ink-muted">Pagada</span>
+                  )}
+                  {c.paid === false && (
+                    <span class="rounded border border-current px-1.5 py-0.5 text-xs font-semibold text-red-700 dark:text-red-300">
+                      Pendiente de pago
+                    </span>
+                  )}
+                </div>
+                {c.note && <p class="mt-0.5 text-sm text-ink-muted">Nota: {c.note}</p>}
               </li>
             ))}
           </ul>

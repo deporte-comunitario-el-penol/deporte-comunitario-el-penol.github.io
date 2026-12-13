@@ -1,10 +1,11 @@
 /**
- * Tarjetas (US4; data-model.md `Card`). NUNCA se leen `Pagada` ni `Nota` (FR-023).
+ * Tarjetas (US4; data-model.md `Card`). Incluye `Pagada` y `Nota` por decisión del administrador
+ * (FR-023); ninguna otra propiedad interna.
  * En bases compartidas solo entran tarjetas de equipos, jugadores o partidos del torneo.
  */
 import type { OfficialRow } from '../notion/official';
 import { matchesFilters } from '../notion/filters';
-import { ALIASES, asRelationIds, asStrings, findProp, normalizeName } from '../notion/mapping';
+import { ALIASES, asBoolean, asRelationIds, asStrings, asText, findProp, normalizeName } from '../notion/mapping';
 import { normalizeId, type BuildContext, type Draft } from './build-tournament';
 import type { Card } from './schema';
 
@@ -60,7 +61,16 @@ export function buildCards(ctx: BuildContext, draft: Draft): Card[] {
     }
     if (playerKey && !player) ctx.warn('Tarjeta: referencia a un jugador que no está en el torneo');
     if (matchKey && !match) ctx.warn('Tarjeta: referencia a un partido que no está en el torneo');
-    cards.push({ id: r.id, type, playerId: player?.id ?? null, teamId: team?.id ?? null, matchId: match?.id ?? null });
+    const paidProp = findProp(r.properties, ALIASES.cardPaid);
+    cards.push({
+      id: r.id,
+      type,
+      playerId: player?.id ?? null,
+      teamId: team?.id ?? null,
+      matchId: match?.id ?? null,
+      paid: paidProp ? asBoolean(paidProp) : null,
+      note: asText(findProp(r.properties, ALIASES.cardNote)) || null,
+    });
   }
 
   // Más reciente primero; sin partido (o sin fecha) al final.

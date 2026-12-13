@@ -4,7 +4,7 @@
  */
 import { z } from 'zod';
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 const int = z.number().int();
 const nonNegInt = int.min(0);
@@ -157,6 +157,10 @@ export const CardSchema = z.object({
   playerId: z.string().nullable(),
   teamId: z.string().nullable(),
   matchId: z.string().nullable(),
+  /** `Pagada`; null si la base no tiene la columna */
+  paid: z.boolean().nullable(),
+  /** `Nota` del administrador (p. ej. fechas de sanción) */
+  note: z.string().nullable(),
 });
 export type Card = z.infer<typeof CardSchema>;
 

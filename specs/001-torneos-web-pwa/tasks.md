@@ -171,7 +171,7 @@ implementación y deben fallar primero.
   - valla: solo `Player.isGoalkeeper`, orden ascendente por `Player.goalsConceded`;
   - `Card.type` desde el select con alias de texto;
   - tarjetas ordenadas por fecha del partido, más reciente primero;
-  - `Pagada` ausente del resultado (data-model.md `Player`, `Card`; FR-023).
+  - `Card.paid` desde `Pagada` y `Card.note` desde `Nota`; ninguna otra propiedad interna (data-model.md `Player`, `Card`; FR-023).
 
 ### Implementation for User Story 4
 

@@ -1,6 +1,6 @@
 /**
  * Mapeo de propiedades de la API oficial a valores de dominio.
- * Ver contracts/notion-mapping.md. NUNCA se leen `Pagada` ni `Nota` (FR-023).
+ * Ver contracts/notion-mapping.md. Solo se leen las propiedades listadas aquí (FR-023).
  */
 import type { OfficialProperty } from './official';
 import { bogotaParts, type Kickoff } from '../format';
@@ -51,6 +51,8 @@ export const ALIASES = {
   cardPlayer: ['Nombre'],
   cardTeam: ['Equipo', 'Equipo para el JL'],
   cardMatch: ['Partido'],
+  cardPaid: ['Pagada'],
+  cardNote: ['Nota'],
 } as const satisfies Record<string, readonly string[]>;
 
 export function findProp(props: Props, aliases: readonly string[]): OfficialProperty | undefined {
