@@ -5,7 +5,8 @@
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import MatchCard from '@/components/MatchCard.astro';
-import { getDisciplines, getMeta, getTournament, teamsById } from '@/lib/snapshot';
+import { getDisciplines, getHome, getMeta, getTournament, teamsById } from '@/lib/snapshot';
+import ContentBlocks from '@/components/content/ContentBlocks.astro';
 import { addDays, formatDateLong, todayInBogota } from '@/lib/format';
 import { selectHome, UPCOMING_LIMIT, type Entry } from '@/scripts/today';
 import { compareMatches } from '@/lib/domain/matches';
@@ -50,6 +51,10 @@ const initial = selectHome(windowEntries, upcoming.map((u) => entry(u.match)), b
 const visible = new Set(initial.ids);
 const isToday = initial.mode === 'today';
 const hasToday = (ms: Match[]) => ms.some((m) => isToday && visible.has(m.id));
+
+// Contenido libre de la portada de Notion (Noticias y cualquier sección nueva), en su orden.
+// Los patrocinadores van en el pie de todas las páginas.
+const contentSections = getHome().sections.filter((s) => s.kind !== 'sponsors');
 ---
 
 <BaseLayout title="Torneos El Peñol">
@@ -105,6 +110,17 @@ const hasToday = (ms: Match[]) => ms.some((m) => isToday && visible.has(m.id));
   >
     Ver todos los torneos
   </a>
+
+  {
+    contentSections.map((s) => (
+      <section id={s.slug} aria-labelledby={`sec-${s.slug}`} class="mt-10 scroll-mt-20">
+        <h2 id={`sec-${s.slug}`} class="mb-2 text-2xl font-bold">
+          {s.title ?? 'Información'}
+        </h2>
+        <ContentBlocks blocks={s.blocks} />
+      </section>
+    ))
+  }
 </BaseLayout>
 
 <script>

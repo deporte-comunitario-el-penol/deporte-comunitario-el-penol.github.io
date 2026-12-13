@@ -6,6 +6,8 @@
 import '../styles/global.css';
 import UpdatedAt from '@/components/UpdatedAt.astro';
 import OfflineBanner from '@/components/OfflineBanner.astro';
+import Sponsors from '@/components/content/Sponsors.astro';
+import { getHome } from '@/lib/snapshot';
 import { url } from '@/lib/url';
 
 interface Props {
@@ -26,6 +28,7 @@ const nav = [
   { href: url('torneos/'), label: 'Torneos', icon: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4ZM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3', match: (p: string) => p.startsWith(url('torneos/')) },
   { href: url('instalar/'), label: 'Instalar', icon: 'M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2', match: (p: string) => p.startsWith(url('instalar/')) },
 ];
+const sponsors = getHome().sections.filter((s) => s.kind === 'sponsors');
 ---
 
 <!doctype html>
@@ -79,7 +82,8 @@ const nav = [
       <slot />
     </main>
 
-    <footer class="mx-auto max-w-5xl px-4 pb-6">
+    <footer class="mx-auto mt-6 max-w-5xl border-t border-line px-4 pt-6 pb-6">
+      <Sponsors sections={sponsors} />
       <UpdatedAt date={updatedAt} />
       <p class="mt-1 text-xs text-ink-muted">Datos publicados por Deporte Comunitario El Peñol.</p>
     </footer>

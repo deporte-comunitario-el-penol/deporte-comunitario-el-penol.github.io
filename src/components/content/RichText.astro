@@ -1,0 +1,32 @@
+---
+/** Texto enriquecido de Notion (negrita, cursiva, enlaces…). */
+import type { RichText } from '@/lib/domain/schema';
+
+interface Props {
+  text: RichText;
+}
+const { text } = Astro.props;
+const external = (href: string) => /^https?:\/\//.test(href);
+---
+
+{
+  text.map((r) => {
+    const cls = [r.bold && 'font-semibold', r.italic && 'italic', r.underline && 'underline', r.strike && 'line-through']
+      .filter(Boolean)
+      .join(' ');
+    const inner = r.code ? <code class="rounded bg-line/50 px-1 font-mono text-[0.9em]">{r.text}</code> : r.text;
+    return r.href ? (
+      <a
+        href={r.href}
+        class:list={[cls, 'font-medium text-accent underline underline-offset-2']}
+        {...(external(r.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      >
+        {inner}
+      </a>
+    ) : cls ? (
+      <span class={cls}>{inner}</span>
+    ) : (
+      inner
+    );
+  })
+}

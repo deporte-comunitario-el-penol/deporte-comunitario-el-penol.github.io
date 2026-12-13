@@ -1,0 +1,56 @@
+---
+/**
+ * Patrocinadores en el pie de todas las páginas: las secciones de la portada de Notion cuyo
+ * título las marca como patrocinio ("Patrocina"). Los logos se muestran en fila sobre fondo
+ * blanco; cualquier otro bloque (texto, enlaces) se renderiza normal.
+ */
+import type { ContentBlock, ContentSection } from '@/lib/domain/schema';
+import ContentBlocks from './ContentBlocks.astro';
+import { url } from '@/lib/url';
+
+interface Props {
+  sections: ContentSection[];
+}
+const { sections } = Astro.props;
+
+type Img = Extract<ContentBlock, { type: 'image' }>;
+function split(blocks: ContentBlock[], imgs: Img[] = [], rest: ContentBlock[] = []) {
+  for (const b of blocks) {
+    if (b.type === 'image') imgs.push(b);
+    else if (b.type === 'columns') b.columns.forEach((c) => split(c, imgs, rest));
+    else rest.push(b);
+  }
+  return { imgs, rest };
+}
+---
+
+{
+  sections.map((s) => {
+    const { imgs, rest } = split(s.blocks);
+    return (
+      <section id={s.slug} aria-labelledby={`pie-${s.slug}`} class="mb-6">
+        <h2 id={`pie-${s.slug}`} class="mb-3 text-sm font-semibold tracking-wide text-ink-muted uppercase">
+          {s.title ?? 'Patrocinadores'}
+        </h2>
+        {imgs.length > 0 && (
+          <ul class="flex flex-wrap items-center gap-3">
+            {imgs.map((img) => (
+              <li class="flex h-20 items-center rounded-lg bg-white p-2 shadow-sm ring-1 ring-line sm:h-24">
+                <img
+                  src={url(img.src)}
+                  alt={img.caption ? img.alt : `Logo de patrocinador`}
+                  width={img.width}
+                  height={img.height}
+                  loading="lazy"
+                  decoding="async"
+                  class="h-full w-auto max-w-40 object-contain sm:max-w-48"
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+        {rest.length > 0 && <ContentBlocks blocks={rest} />}
+      </section>
+    );
+  })
+}

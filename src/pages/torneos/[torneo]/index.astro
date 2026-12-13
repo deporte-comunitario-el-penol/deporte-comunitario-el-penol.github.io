@@ -5,6 +5,7 @@ import TournamentHeader from '@/components/TournamentHeader.astro';
 import { getTournaments, teamsById } from '@/lib/snapshot';
 import { groupByStage, stagesOf } from '@/lib/domain/stages';
 import StageBlock from '@/components/StageBlock.astro';
+import ContentBlocks from '@/components/content/ContentBlocks.astro';
 import type { Tournament } from '@/lib/domain/schema';
 
 export function getStaticPaths() {
@@ -43,5 +44,15 @@ const sections = groupByStage(groups);
           </StageBlock>
         ))
       ))
+  }
+  {
+    tournament.info && (
+      <section aria-labelledby="informacion" class="mt-8">
+        <h2 id="informacion" class="mb-2 text-xl font-bold">
+          {tournament.info.title ?? 'Información'}
+        </h2>
+        <ContentBlocks blocks={tournament.info.blocks} />
+      </section>
+    )
   }
 </BaseLayout>

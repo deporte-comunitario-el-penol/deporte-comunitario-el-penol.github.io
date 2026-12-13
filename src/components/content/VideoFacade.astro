@@ -1,0 +1,46 @@
+---
+/** Video de YouTube/Facebook: botón liviano; el iframe solo se carga al tocarlo (FR-025). */
+interface Props {
+  url: string;
+  provider: 'youtube' | 'facebook' | 'other';
+  embedUrl: string | null;
+}
+const { url, provider, embedUrl } = Astro.props;
+const label = provider === 'youtube' ? 'YouTube' : provider === 'facebook' ? 'Facebook' : 'el sitio original';
+---
+
+{
+  embedUrl ? (
+    <div data-video={embedUrl} class="my-3 aspect-video w-full overflow-hidden rounded-xl bg-black">
+      <button
+        type="button"
+        class="flex size-full flex-col items-center justify-center gap-2 text-white"
+        aria-label={`Reproducir video de ${label}`}
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="size-16" fill="currentColor">
+          <path d="M8 5v14l11-7z" />
+        </svg>
+        <span class="text-sm">Reproducir video</span>
+      </button>
+    </div>
+  ) : (
+    <p class="my-3">
+      <a href={url} target="_blank" rel="noopener noreferrer" class="font-medium text-accent underline">
+        Ver video en {label}
+      </a>
+    </p>
+  )
+}
+
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>('[data-video]')) {
+    box.querySelector('button')?.addEventListener('click', () => {
+      const frame = document.createElement('iframe');
+      frame.src = `${box.dataset.video}${box.dataset.video!.includes('?') ? '&' : '?'}autoplay=1`;
+      frame.className = 'size-full';
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.title = 'Video';
+      box.replaceChildren(frame);
+    });
+  }
+</script>

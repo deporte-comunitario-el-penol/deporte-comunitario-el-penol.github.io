@@ -12,13 +12,14 @@
 import 'dotenv/config';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { PublicSiteClient } from '../src/lib/notion/public-site';
+import { PublicSiteClient, type RecordMap } from '../src/lib/notion/public-site';
+import { buildSection, type ContentDeps } from '../src/lib/notion/content';
 import { OfficialClient } from '../src/lib/notion/official';
 import { MediaStore } from '../src/lib/notion/media';
 import { discover, ROOT_PAGE_ID, SITE_URL, type Manifest } from '../src/lib/notion/discover';
 import { buildTournament, BlockingError, normalizeId, type SourceData } from '../src/lib/domain/build-tournament';
 import { applyFallback, readPrevious, type Outcome } from '../src/lib/domain/fallback';
-import { SCHEMA_VERSION, SnapshotSchema, type Issue, type Snapshot } from '../src/lib/domain/schema';
+import { SCHEMA_VERSION, SnapshotSchema, type ContentSection, type Issue, type Snapshot } from '../src/lib/domain/schema';
 import { SlugRegistry, slugify } from '../src/lib/slug';
 
 const ROOT = process.cwd();
@@ -82,9 +83,12 @@ async function main() {
 
   // 3. Descubrimiento
   let manifest: Manifest;
+  const publicPages: RecordMap[] = [];
   try {
     const site = new PublicSiteClient({ siteUrl: SITE_URL });
-    manifest = (await discover(site, ROOT_PAGE_ID)).manifest;
+    const result = await discover(site, ROOT_PAGE_ID);
+    manifest = result.manifest;
+    publicPages.push(result.home, ...result.pages.values());
     console.log(`Descubiertos ${manifest.tournaments.length} torneos en ${manifest.disciplines.length} disciplinas`);
   } catch (e) {
     if (!previousManifest) throw new Error(`Falló el descubrimiento y no hay manifiesto anterior: ${errorMessage(e)}`, { cause: e });
@@ -127,6 +131,64 @@ async function main() {
   }
   console.log(`Reglamentos descargados: ${regulations.size}`);
 
+  // 4c. Contenido libre (Noticias, Patrocina, secciones nuevas; información de cada torneo)
+  const publicBlock = (id: string) => {
+    const key = normalizeId(id);
+    for (const rm of publicPages) for (const [k, b] of Object.entries(rm.block)) if (normalizeId(k) === key) return b;
+    return undefined;
+  };
+  const decorated = (v: unknown) => (Array.isArray(v) ? v.map((x) => (Array.isArray(x) ? String(x[0] ?? '') : '')).join('').trim() : '');
+  const contentDeps = (warnings: string[]): ContentDeps => ({
+    children: (id) => official.listChildren(id),
+    image: (u) => media.image(u),
+    file: (u, name) => media.file(u, name),
+    bookmarkMeta: (id) => {
+      const props = publicBlock(id)?.properties as Record<string, unknown> | undefined;
+      if (!props) return undefined;
+      return { title: decorated(props.title) || null, description: decorated(props.description) || null };
+    },
+    warn: (m) => warnings.push(m),
+  });
+  const previousHome = readPrevious(previousRaw).snapshot?.home.sections ?? [];
+  const reusedMedia = new Set<string>();
+  const homeSlugs = new SlugRegistry();
+  const homeSections: ContentSection[] = [];
+  for (const s of manifest.homeSections) {
+    const slug = homeSlugs.take(s.title, 'seccion');
+    const warnings: string[] = [];
+    try {
+      const blocks = await Promise.all(s.blockIds.map((id) => official.retrieveBlock(id)));
+      const section = await buildSection({ id: s.headerId, title: s.title, slug, blocks }, contentDeps(warnings));
+      if (section) homeSections.push(section);
+    } catch (e) {
+      const prev = previousHome.find((p) => p.id === s.headerId);
+      issues.push({
+        tournament: null,
+        severity: 'warning',
+        message: `No se pudo leer la sección "${s.title}" (${errorMessage(e)})${prev ? '; se mantiene la versión anterior' : ''}`,
+      });
+      if (prev) {
+        homeSections.push(prev);
+        mediaPaths(prev, reusedMedia);
+      }
+    }
+    for (const w of warnings) issues.push({ tournament: null, severity: 'warning', message: `${s.title}: ${w}` });
+  }
+  const infos = new Map<string, ContentSection>();
+  for (const t of manifest.tournaments) {
+    if (t.infoBlockIds.length === 0) continue;
+    const warnings: string[] = [];
+    try {
+      const blocks = await Promise.all(t.infoBlockIds.map((id) => official.retrieveBlock(id)));
+      const section = await buildSection({ id: `${t.id}-info`, title: 'Información', slug: 'informacion', blocks }, contentDeps(warnings));
+      if (section) infos.set(t.id, section);
+    } catch (e) {
+      issues.push({ tournament: t.name, severity: 'warning', message: `No se pudo leer la información del torneo: ${errorMessage(e)}` });
+    }
+    for (const w of warnings) issues.push({ tournament: t.name, severity: 'warning', message: w });
+  }
+  console.log(`Secciones de portada: ${homeSections.map((s) => s.title).join(', ') || 'ninguna'}`);
+
   // 5. Ensamblado + respaldo
   const slugs = new SlugRegistry();
   const outcomes: Outcome[] = manifest.tournaments.map((descriptor) => {
@@ -139,6 +201,7 @@ async function main() {
         sources,
         updatedAt: now,
         regulationUrl: regulations.get(descriptor.id) ?? null,
+        info: infos.get(descriptor.id) ?? null,
       });
       return { kind: 'ok', tournament, issues: tIssues };
     } catch (e) {
@@ -156,10 +219,14 @@ async function main() {
   const fallback = applyFallback(outcomes, previousRaw, now);
   issues.push(...fallback.issues);
 
-  // Archivos de torneos `stale`: se copian desde el sitio publicado.
+  // Archivos de torneos `stale` y de secciones reutilizadas: se copian desde el sitio publicado.
   const previousSite = prevUrl ? prevUrl.replace(/data\/$/, '') : null;
-  for (const t of fallback.tournaments.filter((x) => x.status === 'stale')) {
-    for (const path of mediaPaths(t)) {
+  const toCopy = [
+    ...fallback.tournaments.filter((x) => x.status === 'stale').map((t) => ({ name: t.name as string | null, paths: mediaPaths(t) })),
+    { name: null, paths: reusedMedia },
+  ];
+  for (const t of toCopy) {
+    for (const path of t.paths) {
       const res = previousSite ? await fetch(previousSite + path.slice(1)).catch(() => null) : null;
       if (res?.ok) {
         const out = join(ROOT, 'public', path);
@@ -183,7 +250,7 @@ async function main() {
 
   const snapshot: Snapshot = SnapshotSchema.parse({
     meta: { schemaVersion: SCHEMA_VERSION, generatedAt: now, issues },
-    home: { sections: [] }, // contenido libre de la portada: T058
+    home: { sections: homeSections },
     disciplines,
     tournaments: fallback.tournaments,
   });

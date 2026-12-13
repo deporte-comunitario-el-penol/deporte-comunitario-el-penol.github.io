@@ -12,6 +12,14 @@ export interface OfficialProperty {
   [key: string]: unknown;
 }
 
+/** Bloque de la API oficial: `type` y el cuerpo bajo esa misma clave. */
+export interface OfficialBlock {
+  id: string;
+  type: string;
+  has_children?: boolean;
+  [key: string]: unknown;
+}
+
 export interface OfficialRow {
   id: string;
   properties: Record<string, OfficialProperty>;
@@ -88,6 +96,23 @@ export class OfficialClient {
     const body = block.type ? (block[block.type] as { type?: string; file?: { url?: string }; external?: { url?: string } }) : undefined;
     if (!body) return null;
     return (body.type === 'external' ? body.external?.url : body.file?.url) ?? null;
+  }
+
+  /** Un bloque de la API oficial (contenido libre de la portada o de un torneo). */
+  async retrieveBlock(id: string): Promise<OfficialBlock> {
+    return (await this.schedule(() => this.client.blocks.retrieve({ block_id: id }))) as unknown as OfficialBlock;
+  }
+
+  /** Hijos de un bloque (paginado). */
+  async listChildren(id: string): Promise<OfficialBlock[]> {
+    const out: OfficialBlock[] = [];
+    let cursor: string | undefined;
+    do {
+      const res = await this.schedule(() => this.client.blocks.children.list({ block_id: id, page_size: 100, start_cursor: cursor }));
+      out.push(...(res.results as unknown as OfficialBlock[]));
+      cursor = res.has_more ? (res.next_cursor ?? undefined) : undefined;
+    } while (cursor);
+    return out;
   }
 
   /** Todas las filas de un data source (paginado). */

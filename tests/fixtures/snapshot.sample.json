@@ -14,7 +14,7 @@
     "sections": [
       {
         "id": "news",
-        "title": "Noticias 📰",
+        "title": "Noticias",
         "slug": "noticias",
         "kind": "news",
         "blocks": [
@@ -47,7 +47,7 @@
           },
           {
             "type": "link",
-            "url": "https://www.facebook.com/",
+            "url": "https://www.facebook.com/share/ejemplo/",
             "title": "Fuerza Deportiva El Peñol",
             "description": "Página deportiva"
           }
