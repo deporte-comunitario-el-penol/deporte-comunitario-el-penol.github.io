@@ -26,6 +26,7 @@ export function toMatch(row: OfficialRow, ctx: Pick<BuildContext, 'teamRef'>): M
     homeGoals: played ? (goals(asNumber(findProp(p, ALIASES.homeGoals))) ?? 0) : null,
     awayGoals: played ? (goals(asNumber(findProp(p, ALIASES.awayGoals))) ?? 0) : null,
     walkover: homeW && !awayW ? 'home' : awayW && !homeW ? 'away' : null,
+    stage: null,
   };
 }
 
@@ -38,15 +39,15 @@ export function compareMatches(a: Match, b: Match): number {
 export function buildMatches(ctx: BuildContext): Match[] {
   const views = ctx.viewsOf('schedule');
   let rows: OfficialRow[];
+  const stageOf = new Map<string, string | null>();
   if (views.length > 0) {
-    const seen = new Set<string>();
     rows = views.flatMap((v) => {
       const src = ctx.sourceOf(v);
       if (!src) {
         ctx.warn(`Programación "${v.title}": base no disponible`);
         return [];
       }
-      return src.rows.filter((r) => matchesFilters(r, v.filters) && !seen.has(r.id) && seen.add(r.id));
+      return src.rows.filter((r) => matchesFilters(r, v.filters) && !stageOf.has(r.id) && !!stageOf.set(r.id, v.stage));
     });
   } else {
     rows = ctx.source('matches')?.rows ?? [];
@@ -62,5 +63,5 @@ export function buildMatches(ctx: BuildContext): Match[] {
   const own = shared
     ? rows.filter(ofTournament)
     : rows;
-  return own.map((r) => toMatch(r, ctx)).sort(compareMatches);
+  return own.map((r) => ({ ...toMatch(r, ctx), stage: stageOf.get(r.id) ?? null })).sort(compareMatches);
 }

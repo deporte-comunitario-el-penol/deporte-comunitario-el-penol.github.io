@@ -57,9 +57,29 @@ test.describe('Etapas del torneo', () => {
 
   test('dos divisiones en la misma página: cada tabla bajo el título de su etapa', async ({ page }) => {
     await page.goto('torneos/torneo-nocturno/');
-    await expect(page.getByRole('heading', { level: 3, name: 'Torneo A' })).toBeVisible();
-    await expect(page.getByRole('heading', { level: 3, name: 'Torneo B' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Torneo A' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Torneo B' })).toBeVisible();
     await expect(page.getByRole('table', { name: 'Torneo A · Grupo A' })).toContainText('Las Águilas');
     await expect(page.getByRole('table', { name: 'Torneo B · Grupo B' })).toContainText('Real Peñol');
+  });
+});
+
+test.describe('Reglamento y pie de página', () => {
+  test('botón "Descargar reglamento" en todas las pestañas del torneo que lo tiene', async ({ page }) => {
+    for (const path of ['torneos/torneo-veredal/', 'torneos/torneo-veredal/programacion/', 'torneos/torneo-veredal/tarjetas/']) {
+      await page.goto(path);
+      const link = page.getByRole('link', { name: /Descargar reglamento/ });
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute('href', '/media/fixture-reglamento.pdf');
+      await expect(link).toHaveAttribute('download', 'Reglamento Torneo Veredal.pdf');
+    }
+    await page.goto('torneos/torneo-gremios/');
+    await expect(page.getByRole('link', { name: /Descargar reglamento/ })).toHaveCount(0);
+  });
+
+  test('el pie no menciona Notion', async ({ page }) => {
+    await page.goto('./');
+    await expect(page.getByText('Datos publicados por Deporte Comunitario El Peñol.', { exact: true })).toBeVisible();
+    await expect(page.locator('footer')).not.toContainText('Notion');
   });
 });

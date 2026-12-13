@@ -75,7 +75,7 @@ describe('tarjetas', () => {
     expect(tournament.cards.length).toBe(tarjetas.rows.length);
     const json = JSON.stringify(tournament.cards);
     expect(json).not.toMatch(/pagad|nota/i);
-    for (const c of tournament.cards) expect(Object.keys(c).sort()).toEqual(['id', 'matchId', 'playerId', 'teamId', 'type']);
+    for (const c of tournament.cards) expect(Object.keys(c).sort()).toEqual(['id', 'matchId', 'playerId', 'stage', 'teamId', 'type']);
   });
 
   it('ordenadas por fecha del partido, más reciente primero; sin partido al final', () => {

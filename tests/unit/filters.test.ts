@@ -105,3 +105,44 @@ describe('sortRows', () => {
     expect(sortRows([a, b, c], [{ property: 'N', direction: 'descending' }])).toEqual([b, c, a]);
   });
 });
+
+describe('filtros sobre rollups (any / every / none)', () => {
+  const view = (operator: string, value: string) => ({
+    format: {
+      property_filters: [
+        { filter: { property: 'e=?Z', filter: { operator, subfilter: { operator: 'enum_is', value: { type: 'exact', value } } } } },
+      ],
+    },
+  });
+  const row = (...names: string[]) =>
+    ({
+      id: 'r',
+      properties: {
+        Torneo: {
+          id: encodeURIComponent('e=?Z'),
+          type: 'rollup',
+          rollup: { type: 'array', array: names.map((name) => ({ type: 'select', select: { name } })) },
+        },
+      },
+    }) as unknown as OfficialRow;
+
+  it('se leen con su cuantificador en vez de descartarse', () => {
+    const { filters, warnings } = parseViewFilters(view('any', 'A') as never);
+    expect(filters).toEqual([{ property: 'e=?Z', operator: 'enum_is', value: 'A', quantifier: 'any' }]);
+    expect(warnings).toEqual([]);
+  });
+
+  it('any: algún valor cumple; every: todos; none: ninguno', () => {
+    const any = parseViewFilters(view('any', 'A') as never).filters;
+    expect(matchesFilters(row('A'), any)).toBe(true);
+    expect(matchesFilters(row('B'), any)).toBe(false);
+    expect(matchesFilters(row('B', 'A'), any)).toBe(true);
+    expect(matchesFilters(row(), any)).toBe(false);
+    const every = parseViewFilters(view('every', 'A') as never).filters;
+    expect(matchesFilters(row('A', 'A'), every)).toBe(true);
+    expect(matchesFilters(row('A', 'B'), every)).toBe(false);
+    const none = parseViewFilters(view('none', 'A') as never).filters;
+    expect(matchesFilters(row('B'), none)).toBe(true);
+    expect(matchesFilters(row('A'), none)).toBe(false);
+  });
+});

@@ -66,6 +66,12 @@ error de validación del torneo.
 `id` (id de la fila en Notion), `slug` (único dentro del torneo), `name`, `group` (string | null),
 `cards` `{ yellow, blue, red }` (enteros ≥ 0; 0 si falta).
 
+### Etapas en partidos, jugadores y tarjetas
+
+`Match.stage`, `Player.stage` y `Card.stage` (string | null): etapa de la vista de Notion
+(con sus filtros, incluidos los de rollup `any`/`every`/`none`) que incluye la fila; `null` si el
+torneo no se divide. La UI agrupa por etapa solo si hay dos o más (research D4).
+
 ### Match
 
 | Campo | Tipo | Regla |

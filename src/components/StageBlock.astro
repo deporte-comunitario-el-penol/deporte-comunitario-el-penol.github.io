@@ -1,0 +1,28 @@
+---
+/**
+ * Bloque de una etapa del torneo ("Torneo A"). Sin `stage` solo muestra su contenido, así los
+ * torneos que no se dividen se ven igual que siempre.
+ */
+import { slugify } from '@/lib/slug';
+
+interface Props {
+  stage: string | null;
+  /** Atributos extra (p. ej. data-group para el filtro por equipo) */
+  group?: boolean;
+}
+const { stage, group = false } = Astro.props;
+const id = stage ? `etapa-${slugify(stage)}` : undefined;
+---
+
+{
+  stage ? (
+    <section class="mb-8" aria-labelledby={id} data-group={group ? '' : undefined}>
+      <h2 id={id} class="mb-3 border-l-4 border-accent pl-2 text-2xl font-bold">
+        {stage}
+      </h2>
+      <slot />
+    </section>
+  ) : (
+    <slot />
+  )
+}

@@ -16,3 +16,28 @@ export function groupByStage(groups: Group[]): Array<{ stage: string | null; gro
   }
   return out;
 }
+
+/**
+ * Reparte elementos por etapa en el orden de `stages`. Si el torneo no se divide (menos de dos
+ * etapas) devuelve un único bloque sin título. Los elementos sin etapa van al final.
+ */
+export function splitByStage<T extends { stage: string | null }>(
+  items: T[],
+  stages: string[],
+): Array<{ stage: string | null; items: T[] }> {
+  if (stages.length < 2) return [{ stage: null, items }];
+  const blocks: Array<{ stage: string | null; items: T[] }> = stages.map((stage) => ({
+    stage,
+    items: items.filter((x) => x.stage === stage),
+  }));
+  const rest = items.filter((x) => x.stage === null || !stages.includes(x.stage));
+  if (rest.length > 0) blocks.push({ stage: null, items: rest });
+  return blocks;
+}
+
+/** Etapa de cada equipo según la tabla de posiciones en la que aparece. */
+export function teamStages(t: Pick<Tournament, 'groups'>): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const g of t.groups) if (g.stage) for (const r of g.standings) if (!out.has(r.teamId)) out.set(r.teamId, g.stage);
+  return out;
+}

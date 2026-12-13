@@ -4,6 +4,9 @@ import MatchList from '@/components/MatchList.astro';
 import TournamentHeader from '@/components/TournamentHeader.astro';
 import { getTournaments, teamsById } from '@/lib/snapshot';
 import { groupSchedule } from '@/lib/domain/schedule';
+import StageBlock from '@/components/StageBlock.astro';
+import { splitByStage, stagesOf } from '@/lib/domain/stages';
+
 import type { Tournament } from '@/lib/domain/schema';
 
 export function getStaticPaths() {
@@ -17,7 +20,11 @@ interface Props {
 }
 const { tournament } = Astro.props;
 const teams = teamsById(tournament);
-const schedule = groupSchedule(tournament.matches);
+const blocks = splitByStage(tournament.matches, stagesOf(tournament)).map((b) => ({
+  stage: b.stage,
+  schedule: groupSchedule(b.items),
+}));
+const H = blocks.some((b) => b.stage) ? 'h3' : 'h2';
 const options = [...tournament.teams].sort((a, b) => a.name.localeCompare(b.name, 'es'));
 ---
 
@@ -43,28 +50,31 @@ const options = [...tournament.teams].sort((a, b) => a.name.localeCompare(b.name
 
   <div data-schedule>
     {
-      schedule.upcoming.length > 0 && (
-        <section data-group class="mb-6">
-          <h2 class="mb-2 text-xl font-bold">Próximos partidos</h2>
-          <MatchList days={schedule.upcoming} teams={teams} />
-        </section>
-      )
-    }
-    {
-      schedule.results.length > 0 && (
-        <section data-group class="mb-6">
-          <h2 class="mb-2 text-xl font-bold">Resultados</h2>
-          <MatchList days={schedule.results} teams={teams} />
-        </section>
-      )
-    }
-    {
-      schedule.undated && (
-        <section data-group class="mb-6">
-          <h2 class="mb-2 text-xl font-bold">Sin fecha</h2>
-          <MatchList days={[schedule.undated]} teams={teams} />
-        </section>
-      )
+      blocks.map(({ stage, schedule }) => (
+        <StageBlock stage={stage} group>
+          {schedule.upcoming.length > 0 && (
+            <section data-group class="mb-6">
+              <H class="mb-2 text-xl font-bold">Próximos partidos</H>
+              <MatchList days={schedule.upcoming} teams={teams} />
+            </section>
+          )}
+          {schedule.results.length > 0 && (
+            <section data-group class="mb-6">
+              <H class="mb-2 text-xl font-bold">Resultados</H>
+              <MatchList days={schedule.results} teams={teams} />
+            </section>
+          )}
+          {schedule.undated && (
+            <section data-group class="mb-6">
+              <H class="mb-2 text-xl font-bold">Sin fecha</H>
+              <MatchList days={[schedule.undated]} teams={teams} />
+            </section>
+          )}
+          {stage && schedule.upcoming.length + schedule.results.length === 0 && !schedule.undated && (
+            <p class="text-ink-muted">Aún no hay partidos publicados.</p>
+          )}
+        </StageBlock>
+      ))
     }
   </div>
   <p data-filter-empty hidden class="text-ink-muted">Este equipo no tiene partidos publicados.</p>

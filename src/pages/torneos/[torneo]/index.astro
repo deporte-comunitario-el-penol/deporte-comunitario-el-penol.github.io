@@ -4,7 +4,7 @@ import StandingsTable from '@/components/StandingsTable.astro';
 import TournamentHeader from '@/components/TournamentHeader.astro';
 import { getTournaments, teamsById } from '@/lib/snapshot';
 import { groupByStage, stagesOf } from '@/lib/domain/stages';
-import { slugify } from '@/lib/slug';
+import StageBlock from '@/components/StageBlock.astro';
 import type { Tournament } from '@/lib/domain/schema';
 
 export function getStaticPaths() {
@@ -30,26 +30,18 @@ const sections = groupByStage(groups);
 >
   <TournamentHeader tournament={tournament} active="standings" />
 
-  <h2 class="sr-only">Posiciones</h2>
-  {
+    {
     tournament.status !== 'empty' &&
       (groups.length === 0 ? (
         <p class="text-ink-muted">Aún no hay información publicada.</p>
       ) : (
-        sections.map((s) =>
-          multiStage && s.stage ? (
-            <section class="mb-2" aria-labelledby={`etapa-${slugify(s.stage)}`}>
-              <h3 id={`etapa-${slugify(s.stage)}`} class="mb-3 border-l-4 border-accent pl-2 text-xl font-bold">
-                {s.stage}
-              </h3>
-              {s.groups.map((group) => (
-                <StandingsTable group={group} teams={teams} headingLevel={4} />
-              ))}
-            </section>
-          ) : (
-            s.groups.map((group) => <StandingsTable group={group} teams={teams} headingLevel={3} />)
-          ),
-        )
+        sections.map((s) => (
+          <StageBlock stage={multiStage ? s.stage : null}>
+            {s.groups.map((group) => (
+              <StandingsTable group={group} teams={teams} headingLevel={multiStage ? 3 : 2} />
+            ))}
+          </StageBlock>
+        ))
       ))
   }
 </BaseLayout>

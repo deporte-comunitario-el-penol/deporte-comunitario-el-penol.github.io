@@ -76,6 +76,20 @@ export class OfficialClient {
     return ds as unknown as OfficialDataSource;
   }
 
+  /**
+   * URL temporal de un bloque de archivo o PDF (p. ej. el reglamento). Notion la firma por ~1 h:
+   * se descarga en el build, nunca se publica tal cual.
+   */
+  async fileUrl(blockId: string): Promise<string | null> {
+    const block = (await this.schedule(() => this.client.blocks.retrieve({ block_id: blockId }))) as unknown as Record<
+      string,
+      unknown
+    > & { type?: string };
+    const body = block.type ? (block[block.type] as { type?: string; file?: { url?: string }; external?: { url?: string } }) : undefined;
+    if (!body) return null;
+    return (body.type === 'external' ? body.external?.url : body.file?.url) ?? null;
+  }
+
   /** Todas las filas de un data source (paginado). */
   async queryAll(id: string): Promise<OfficialRow[]> {
     const rows: OfficialRow[] = [];

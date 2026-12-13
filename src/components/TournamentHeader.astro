@@ -1,9 +1,13 @@
 ---
-/** Encabezado común de las páginas de un torneo: disciplina, nombre, aviso de estado y pestañas. */
+/**
+ * Encabezado común de las páginas de un torneo: disciplina, nombre, etapa, botón del reglamento,
+ * aviso de estado y pestañas.
+ */
 import TournamentTabs from '@/components/TournamentTabs.astro';
 import StatusNotice from '@/components/StatusNotice.astro';
 import type { SectionKey, Tournament } from '@/lib/domain/schema';
 import { stagesOf } from '@/lib/domain/stages';
+import { url } from '@/lib/url';
 
 interface Props {
   tournament: Tournament;
@@ -13,16 +17,36 @@ const { tournament, active } = Astro.props;
 const stages = stagesOf(tournament);
 ---
 
-<p class="text-sm font-medium text-ink-muted">{tournament.discipline}</p>
-<h1 class:list={['text-2xl font-bold', stages.length === 1 ? 'mb-1' : 'mb-3']}>{tournament.name}</h1>
-{
-  stages.length === 1 && (
-    <p class="mb-3">
-      <span class="inline-flex items-center rounded-full bg-brand-100 px-3 py-0.5 text-sm font-semibold text-brand-800">
-        {stages[0]}
-      </span>
-    </p>
-  )
-}
+<div class="mb-3 flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <p class="text-sm font-medium text-ink-muted">{tournament.discipline}</p>
+    <h1 class="text-2xl font-bold">{tournament.name}</h1>
+    {
+      stages.length === 1 && (
+        <p class="mt-1">
+          <span class="inline-flex items-center rounded-full bg-brand-100 px-3 py-0.5 text-sm font-semibold text-brand-800">
+            {stages[0]}
+          </span>
+        </p>
+      )
+    }
+  </div>
+  {
+    tournament.regulationUrl && (
+      <a
+        href={url(tournament.regulationUrl)}
+        download={`Reglamento ${tournament.name}.pdf`}
+        data-regulation
+        class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent px-4 font-semibold text-accent-ink hover:opacity-90"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14" />
+        </svg>
+        Descargar reglamento
+        <span class="text-xs font-normal opacity-80">(PDF)</span>
+      </a>
+    )
+  }
+</div>
 <StatusNotice tournament={tournament} />
 <TournamentTabs tournament={tournament} active={active} />

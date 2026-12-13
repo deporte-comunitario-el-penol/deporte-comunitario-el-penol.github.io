@@ -19,15 +19,15 @@ export function cardType(label: string): Card['type'] | null {
 export function buildCards(ctx: BuildContext, draft: Draft): Card[] {
   const views = ctx.viewsOf('cards');
   let rows: OfficialRow[];
+  const stageOf = new Map<string, string | null>();
   if (views.length > 0) {
-    const seen = new Set<string>();
     rows = views.flatMap((v) => {
       const src = ctx.sourceOf(v);
       if (!src) {
         ctx.warn(`Tarjetas "${v.title}": base no disponible`);
         return [];
       }
-      return src.rows.filter((r) => matchesFilters(r, v.filters) && !seen.has(r.id) && seen.add(r.id));
+      return src.rows.filter((r) => matchesFilters(r, v.filters) && !stageOf.has(r.id) && !!stageOf.set(r.id, v.stage));
     });
   } else {
     rows = ctx.source('cards')?.rows ?? [];
@@ -60,7 +60,7 @@ export function buildCards(ctx: BuildContext, draft: Draft): Card[] {
     }
     if (playerKey && !player) ctx.warn('Tarjeta: referencia a un jugador que no está en el torneo');
     if (matchKey && !match) ctx.warn('Tarjeta: referencia a un partido que no está en el torneo');
-    cards.push({ id: r.id, type, playerId: player?.id ?? null, teamId: team?.id ?? null, matchId: match?.id ?? null });
+    cards.push({ id: r.id, type, playerId: player?.id ?? null, teamId: team?.id ?? null, matchId: match?.id ?? null, stage: stageOf.get(r.id) ?? null });
   }
 
   // Más reciente primero; sin partido (o sin fecha) al final.

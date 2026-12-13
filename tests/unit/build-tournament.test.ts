@@ -94,6 +94,7 @@ describe('referencias y pasos de extensión', () => {
             homeGoals: null,
             awayGoals: null,
             walkover: null,
+            stage: null,
           },
         ],
       },

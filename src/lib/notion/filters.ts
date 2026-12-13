@@ -10,7 +10,11 @@ export interface ViewFilter {
   property: string;
   operator: string;
   value: unknown;
+  /** Filtros sobre rollups: "algún", "todos" o "ningún" valor cumple `operator` */
+  quantifier?: 'any' | 'every' | 'none';
 }
+
+const QUANTIFIERS = new Set(['any', 'every', 'none']);
 
 export interface ViewSort {
   property: string;
@@ -41,9 +45,15 @@ const SUPPORTED = new Set([
 ]);
 const NO_VALUE_OPERATORS = new Set(['is_empty', 'is_not_empty']);
 
+interface RawCondition {
+  operator?: string;
+  value?: { value?: unknown };
+  subfilter?: RawCondition;
+}
+
 interface RawFilterNode {
   property?: string;
-  filter?: { operator?: string; value?: { value?: unknown } };
+  filter?: RawCondition;
   operator?: string;
   filters?: RawFilterNode[];
 }
@@ -58,15 +68,26 @@ function collect(node: RawFilterNode | undefined, out: ViewFilter[], warnings: s
     for (const f of node.filters) collect(f, out, warnings);
     return;
   }
-  const operator = node.filter?.operator;
+  let condition = node.filter;
+  let quantifier: ViewFilter['quantifier'];
+  if (condition?.operator && QUANTIFIERS.has(condition.operator)) {
+    // Filtro sobre rollup: { operator: 'any', subfilter: { operator: 'enum_is', value } }
+    quantifier = condition.operator as ViewFilter['quantifier'];
+    condition = condition.subfilter;
+    if (!condition?.operator) {
+      warnings.push(`Filtro "${quantifier}" sin condición; se ignora`);
+      return;
+    }
+  }
+  const operator = condition?.operator;
   if (!node.property || !operator) return;
-  const hasValue = node.filter?.value && 'value' in node.filter.value;
+  const hasValue = condition?.value && 'value' in condition.value;
   if (!hasValue && !NO_VALUE_OPERATORS.has(operator)) return; // filtro vacío en Notion: no aplica
   if (!SUPPORTED.has(operator)) {
     warnings.push(`Operador de filtro no soportado: ${operator}; se ignora`);
     return;
   }
-  out.push({ property: node.property, operator, value: node.filter?.value?.value });
+  out.push({ property: node.property, operator, value: condition?.value?.value, ...(quantifier ? { quantifier } : {}) });
 }
 
 /** Extrae los filtros efectivos de una vista (property_filters + query2.filter). */
@@ -143,8 +164,24 @@ function test(row: OfficialRow, f: ViewFilter): boolean {
   }
 }
 
+/**
+ * Filtro con cuantificador sobre un rollup: evalúa la condición con cada valor del arreglo.
+ * Sin cuantificador se evalúa la propiedad completa.
+ */
+function testQuantified(row: OfficialRow, f: ViewFilter): boolean {
+  const p = propById(row.properties, f.property);
+  const rollup = p?.type === 'rollup' ? (p.rollup as { type: string; array?: OfficialRow['properties'][string][] }) : null;
+  if (!f.quantifier || !rollup || rollup.type !== 'array') return test(row, { ...f, quantifier: undefined });
+  // Cada valor del rollup se evalúa como una fila que solo tiene esa propiedad.
+  const items = (rollup.array ?? []).map((x) => ({ ...row, properties: { item: { ...x, id: p!.id } } }) as OfficialRow);
+  const results = items.map((item) => test(item, { ...f, quantifier: undefined }));
+  if (f.quantifier === 'any') return results.some(Boolean);
+  if (f.quantifier === 'every') return results.every(Boolean);
+  return !results.some(Boolean);
+}
+
 export function matchesFilters(row: OfficialRow, filters: ViewFilter[]): boolean {
-  return filters.every((f) => test(row, f));
+  return filters.every((f) => testQuantified(row, f));
 }
 
 /** Orden estable según la vista; valores nulos siempre al final. */

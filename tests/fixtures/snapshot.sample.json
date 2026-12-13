@@ -164,7 +164,7 @@
       "discipline": "Fútbol",
       "status": "ok",
       "updatedAt": "2026-12-13T14:30:00Z",
-      "regulationUrl": null,
+      "regulationUrl": "/media/fixture-reglamento.pdf",
       "info": {
         "id": "info-veredal",
         "title": "Información",
@@ -199,7 +199,8 @@
         "schedule",
         "scorers",
         "goalkeepers",
-        "cards"
+        "cards",
+        "regulation"
       ],
       "groups": [
         {
@@ -374,7 +375,8 @@
           "status": "played",
           "homeGoals": 3,
           "awayGoals": 1,
-          "walkover": null
+          "walkover": null,
+          "stage": null
         },
         {
           "id": "v-m2",
@@ -388,7 +390,8 @@
           "status": "played",
           "homeGoals": 2,
           "awayGoals": 0,
-          "walkover": null
+          "walkover": null,
+          "stage": null
         },
         {
           "id": "v-m3",
@@ -402,7 +405,8 @@
           "status": "played",
           "homeGoals": 0,
           "awayGoals": 3,
-          "walkover": "away"
+          "walkover": "away",
+          "stage": null
         },
         {
           "id": "v-m4",
@@ -416,7 +420,8 @@
           "status": "played",
           "homeGoals": 2,
           "awayGoals": 2,
-          "walkover": null
+          "walkover": null,
+          "stage": null
         },
         {
           "id": "v-m5",
@@ -430,7 +435,8 @@
           "status": "scheduled",
           "homeGoals": null,
           "awayGoals": null,
-          "walkover": null
+          "walkover": null,
+          "stage": null
         },
         {
           "id": "v-m6",
@@ -444,7 +450,8 @@
           "status": "scheduled",
           "homeGoals": null,
           "awayGoals": null,
-          "walkover": null
+          "walkover": null,
+          "stage": null
         },
         {
           "id": "v-m7",
@@ -458,7 +465,8 @@
           "status": "scheduled",
           "homeGoals": null,
           "awayGoals": null,
-          "walkover": null
+          "walkover": null,
+          "stage": null
         },
         {
           "id": "v-m8",
@@ -469,7 +477,8 @@
           "status": "scheduled",
           "homeGoals": null,
           "awayGoals": null,
-          "walkover": null
+          "walkover": null,
+          "stage": null
         }
       ],
       "scorers": [
@@ -489,7 +498,8 @@
           "teamId": "v-a1",
           "goals": 4,
           "isGoalkeeper": false,
-          "goalsConceded": null
+          "goalsConceded": null,
+          "stage": null
         },
         {
           "id": "p2",
@@ -497,7 +507,8 @@
           "teamId": "v-a2",
           "goals": 2,
           "isGoalkeeper": false,
-          "goalsConceded": null
+          "goalsConceded": null,
+          "stage": null
         },
         {
           "id": "p3",
@@ -505,7 +516,8 @@
           "teamId": "v-a1",
           "goals": 0,
           "isGoalkeeper": true,
-          "goalsConceded": 1
+          "goalsConceded": 1,
+          "stage": null
         },
         {
           "id": "p4",
@@ -513,7 +525,8 @@
           "teamId": "v-b1",
           "goals": 3,
           "isGoalkeeper": false,
-          "goalsConceded": null
+          "goalsConceded": null,
+          "stage": null
         },
         {
           "id": "p5",
@@ -521,7 +534,8 @@
           "teamId": "v-b2",
           "goals": 1,
           "isGoalkeeper": false,
-          "goalsConceded": null
+          "goalsConceded": null,
+          "stage": null
         },
         {
           "id": "p6",
@@ -529,7 +543,8 @@
           "teamId": "v-b3",
           "goals": 0,
           "isGoalkeeper": true,
-          "goalsConceded": 3
+          "goalsConceded": 3,
+          "stage": null
         }
       ],
       "cards": [
@@ -538,28 +553,32 @@
           "type": "yellow",
           "playerId": "p1",
           "teamId": "v-a1",
-          "matchId": "v-m1"
+          "matchId": "v-m1",
+          "stage": null
         },
         {
           "id": "c2",
           "type": "yellow",
           "playerId": "p2",
           "teamId": "v-a2",
-          "matchId": "v-m1"
+          "matchId": "v-m1",
+          "stage": null
         },
         {
           "id": "c3",
           "type": "blue",
           "playerId": "p1",
           "teamId": "v-a1",
-          "matchId": "v-m3"
+          "matchId": "v-m3",
+          "stage": null
         },
         {
           "id": "c4",
           "type": "red",
           "playerId": null,
           "teamId": "v-a3",
-          "matchId": "v-m3"
+          "matchId": "v-m3",
+          "stage": null
         }
       ]
     },
@@ -777,7 +796,8 @@
           "status": "played",
           "homeGoals": 4,
           "awayGoals": 2,
-          "walkover": null
+          "walkover": null,
+          "stage": null
         },
         {
           "id": "g-m2",
@@ -791,7 +811,8 @@
           "status": "played",
           "homeGoals": 1,
           "awayGoals": 0,
-          "walkover": null
+          "walkover": null,
+          "stage": null
         },
         {
           "id": "g-m3",
@@ -805,7 +826,8 @@
           "status": "scheduled",
           "homeGoals": null,
           "awayGoals": null,
-          "walkover": null
+          "walkover": null,
+          "stage": null
         },
         {
           "id": "g-m4",
@@ -819,7 +841,8 @@
           "status": "scheduled",
           "homeGoals": null,
           "awayGoals": null,
-          "walkover": null
+          "walkover": null,
+          "stage": null
         }
       ],
       "scorers": [],

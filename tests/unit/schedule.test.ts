@@ -12,6 +12,7 @@ const m = (id: string, date: string | null, time: string | null, played: boolean
   homeGoals: played ? 1 : null,
   awayGoals: played ? 0 : null,
   walkover: null,
+  stage: null,
 });
 
 describe('groupSchedule', () => {

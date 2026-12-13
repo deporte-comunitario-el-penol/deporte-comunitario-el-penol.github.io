@@ -137,6 +137,8 @@ export const MatchSchema = z
     homeGoals: nonNegInt.nullable(),
     awayGoals: nonNegInt.nullable(),
     walkover: z.enum(['home', 'away']).nullable(),
+    /** Etapa ("Torneo A") de la vista que lo incluye; null si el torneo no se divide */
+    stage: z.string().nullable(),
   })
   .refine((m) => m.status === 'played' || (m.homeGoals === null && m.awayGoals === null), {
     message: 'Un partido no jugado no puede tener goles',
@@ -150,6 +152,8 @@ export const PlayerSchema = z.object({
   goals: nonNegInt,
   isGoalkeeper: z.boolean(),
   goalsConceded: int.nullable(),
+  /** Etapa de la vista de goleadores/valla que lo incluye; null si no aplica */
+  stage: z.string().nullable(),
 });
 export type Player = z.infer<typeof PlayerSchema>;
 
@@ -159,6 +163,8 @@ export const CardSchema = z.object({
   playerId: z.string().nullable(),
   teamId: z.string().nullable(),
   matchId: z.string().nullable(),
+  /** Etapa de la vista de tarjetas que la incluye; null si no aplica */
+  stage: z.string().nullable(),
 });
 export type Card = z.infer<typeof CardSchema>;
 

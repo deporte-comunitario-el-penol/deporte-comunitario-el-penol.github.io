@@ -4,6 +4,9 @@ import TournamentHeader from '@/components/TournamentHeader.astro';
 import StatList from '@/components/StatList.astro';
 import { getTournaments, teamsById } from '@/lib/snapshot';
 import type { Tournament } from '@/lib/domain/schema';
+import StageBlock from '@/components/StageBlock.astro';
+import { splitByStage, stagesOf } from '@/lib/domain/stages';
+
 
 export function getStaticPaths() {
   return getTournaments()
@@ -17,10 +20,14 @@ interface Props {
 const { tournament } = Astro.props;
 const teams = teamsById(tournament);
 const players = new Map(tournament.players.map((p) => [p.id, p]));
-const items = tournament.scorers.flatMap((id) => {
+const ranked = tournament.scorers.flatMap((id) => {
   const p = players.get(id);
-  return p ? [{ id, name: p.name, team: p.teamId ? (teams.get(p.teamId)?.name ?? null) : null, value: p.goals }] : [];
+  return p
+    ? [{ id, stage: p.stage, name: p.name, team: p.teamId ? (teams.get(p.teamId)?.name ?? null) : null, value: p.goals }]
+    : [];
 });
+const blocks = splitByStage(ranked, stagesOf(tournament));
+const H = blocks.some((b) => b.stage) ? 'h3' : 'h2';
 ---
 
 <BaseLayout
@@ -29,6 +36,12 @@ const items = tournament.scorers.flatMap((id) => {
   updatedAt={tournament.updatedAt}
 >
   <TournamentHeader tournament={tournament} active="scorers" />
-  <h2 class="mb-3 text-xl font-bold">Goleadores</h2>
-  <StatList items={items} metric="Goles" />
+  {
+    blocks.map(({ stage, items }) => (
+      <StageBlock stage={stage}>
+        <H class="mb-3 text-xl font-bold">Goleadores</H>
+        <StatList items={items} metric="Goles" />
+      </StageBlock>
+    ))
+  }
 </BaseLayout>

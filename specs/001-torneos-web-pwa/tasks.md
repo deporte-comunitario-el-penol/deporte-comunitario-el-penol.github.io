@@ -220,9 +220,9 @@ actualización y verlos en la portada en el mismo orden; quitarlos y ver que des
 ### Implementation for User Story 6
 
 - [ ] T057 [US6] Implementar src/lib/notion/content.ts: bloques de Notion → `ContentBlock[]`, con imágenes y archivos descargados vía src/lib/notion/media.ts (research D14)
-- [ ] T058 [US6] Integrar en scripts/fetch-data.ts la conversión de `HomeContent.sections` y `Tournament.info`, y la descarga del PDF de reglamento (`Tournament.regulationUrl`); añadir `regulation` a `Tournament.sections` cuando exista
+- [ ] T058 [US6] Integrar en scripts/fetch-data.ts la conversión de `HomeContent.sections` y `Tournament.info`, y la descarga del PDF de reglamento (`Tournament.regulationUrl`; **hecha**, vía `OfficialClient.fileUrl`); añadir `regulation` a `Tournament.sections` cuando exista
 - [ ] T059 [P] [US6] Crear el componente recursivo src/components/ContentBlocks.astro, que renderiza cada `ContentBlock` con estilos del sitio (columnas apiladas en móvil, imágenes responsive con `width` y `height`, enlaces externos con `rel="noopener"`), y src/components/VideoFacade.astro (miniatura y botón; el iframe se carga al tocar) (FR-025)
-- [ ] T060 [P] [US6] Añadir en src/components/TournamentTabs.astro el enlace "Reglamento" (abrir/descargar el PDF de /media/) cuando `Tournament.regulationUrl` no sea nulo (FR-015)
+- [X] T060 [P] [US6] Añadir en src/components/TournamentHeader.astro el botón "Descargar reglamento" (PDF de /media/, visible en todas las pestañas del torneo) cuando `Tournament.regulationUrl` no sea nulo (FR-015)
 - [ ] T061 [US6] Renderizar en src/pages/index.astro las `HomeContent.sections` en su orden con ContentBlocks (presentación de grilla de logos cuando `kind = "sponsors"`) y anclas `#{slug}`, y en src/pages/torneos/[torneo]/index.astro el bloque "Información" desde `Tournament.info` cuando no sea nulo
 
 **Checkpoint**: US6 funciona sobre la base; cambios de contenido en Notion se reflejan sin tocar el sitio

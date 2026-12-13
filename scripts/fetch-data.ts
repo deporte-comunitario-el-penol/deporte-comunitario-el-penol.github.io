@@ -14,6 +14,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { PublicSiteClient } from '../src/lib/notion/public-site';
 import { OfficialClient } from '../src/lib/notion/official';
+import { MediaStore } from '../src/lib/notion/media';
 import { discover, ROOT_PAGE_ID, SITE_URL, type Manifest } from '../src/lib/notion/discover';
 import { buildTournament, BlockingError, normalizeId, type SourceData } from '../src/lib/domain/build-tournament';
 import { applyFallback, readPrevious, type Outcome } from '../src/lib/domain/fallback';
@@ -111,6 +112,21 @@ async function main() {
   }
   console.log(`Consultadas ${sources.size}/${collectionIds.length} bases`);
 
+  // 4b. Reglamentos (PDF): se descargan a public/media/ porque las URLs de Notion caducan.
+  const media = new MediaStore({ outDir: join(ROOT, 'public', 'media') });
+  const regulations = new Map<string, string>();
+  for (const t of manifest.tournaments) {
+    if (!t.regulation) continue;
+    try {
+      const fileUrl = await official.fileUrl(t.regulation.blockId);
+      if (!fileUrl) throw new Error('el bloque no tiene archivo');
+      regulations.set(t.id, (await media.file(fileUrl, t.regulation.name)).src);
+    } catch (e) {
+      issues.push({ tournament: t.name, severity: 'warning', message: `No se pudo descargar el reglamento: ${errorMessage(e)}` });
+    }
+  }
+  console.log(`Reglamentos descargados: ${regulations.size}`);
+
   // 5. Ensamblado + respaldo
   const slugs = new SlugRegistry();
   const outcomes: Outcome[] = manifest.tournaments.map((descriptor) => {
@@ -122,6 +138,7 @@ async function main() {
         slug,
         sources,
         updatedAt: now,
+        regulationUrl: regulations.get(descriptor.id) ?? null,
       });
       return { kind: 'ok', tournament, issues: tIssues };
     } catch (e) {

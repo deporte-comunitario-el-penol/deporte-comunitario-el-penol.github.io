@@ -19,15 +19,17 @@ interface Metric {
   view: ViewDescriptor | undefined;
   /** valor de la métrica por id de fila; undefined si no aplica */
   value(row: OfficialRow): number | null;
-  /** filas incluidas por los filtros de la vista */
-  includes(row: OfficialRow): boolean;
+  /** primera vista (una por etapa) cuyos filtros incluyen la fila; undefined si ninguna */
+  including(row: OfficialRow): ViewDescriptor | undefined;
 }
 
 function metricFor(ctx: BuildContext, section: 'scorers' | 'goalkeepers', players: SourceData, aliases: readonly string[]): Metric {
-  const view = ctx.viewsOf(section).find((v) => {
+  // Puede haber una vista por etapa ("Torneo A", "Torneo B") sobre la misma base.
+  const views = ctx.viewsOf(section).filter((v) => {
     const s = ctx.sourceOf(v);
     return s && normalizeId(s.id) === normalizeId(players.id);
   });
+  const view = views[0];
   const sortProp = view?.sort[0]?.property;
   return {
     view,
@@ -35,7 +37,7 @@ function metricFor(ctx: BuildContext, section: 'scorers' | 'goalkeepers', player
       const p = (sortProp && propById(row.properties, sortProp)) || findProp(row.properties, aliases);
       return asNumber(p);
     },
-    includes: (row) => (view ? matchesFilters(row, view.filters) : true),
+    including: (row) => views.find((v) => matchesFilters(row, v.filters)),
   };
 }
 
@@ -64,6 +66,8 @@ export function buildPlayers(ctx: BuildContext): Pick<Draft, 'players' | 'scorer
     if (!name) continue;
     const isGoalkeeper = asBoolean(findProp(r.properties, ALIASES.isGoalkeeper));
     const goalsConceded = conceded.value(r);
+    const scorerView = goals.view ? goals.including(r) : undefined;
+    const keeperView = conceded.view ? conceded.including(r) : undefined;
     players.push({
       id: r.id,
       name,
@@ -71,9 +75,10 @@ export function buildPlayers(ctx: BuildContext): Pick<Draft, 'players' | 'scorer
       goals: nonNeg(goals.value(r)),
       isGoalkeeper,
       goalsConceded: isGoalkeeper && goalsConceded !== null ? Math.round(goalsConceded) : null,
+      stage: (scorerView ?? keeperView)?.stage ?? null,
     });
-    if (goals.includes(r)) scorerIds.add(r.id);
-    if (conceded.view ? conceded.includes(r) : isGoalkeeper) keeperIds.add(r.id);
+    if (goals.view ? scorerView : true) scorerIds.add(r.id);
+    if (conceded.view ? keeperView : isGoalkeeper) keeperIds.add(r.id);
   }
 
   const scorers = players
