@@ -1,6 +1,6 @@
 {
   "meta": {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "generatedAt": "2026-12-13T14:30:00Z",
     "issues": [
       {
@@ -203,6 +203,7 @@
       ],
       "groups": [
         {
+          "stage": "Segunda Ronda",
           "name": "Grupo A",
           "standings": [
             {
@@ -247,6 +248,7 @@
           ]
         },
         {
+          "stage": "Segunda Ronda",
           "name": "Grupo B",
           "standings": [
             {
@@ -575,7 +577,8 @@
       ],
       "groups": [
         {
-          "name": null,
+          "stage": "Torneo A",
+          "name": "Grupo A",
           "standings": [
             {
               "position": 1,
@@ -589,9 +592,15 @@
               "goalDiff": 5,
               "points": 7,
               "fairPlay": null
-            },
+            }
+          ]
+        },
+        {
+          "stage": "Torneo B",
+          "name": "Grupo B",
+          "standings": [
             {
-              "position": 2,
+              "position": 1,
               "teamId": "n2",
               "played": 3,
               "won": 0,
@@ -651,6 +660,7 @@
       ],
       "groups": [
         {
+          "stage": null,
           "name": null,
           "standings": [
             {

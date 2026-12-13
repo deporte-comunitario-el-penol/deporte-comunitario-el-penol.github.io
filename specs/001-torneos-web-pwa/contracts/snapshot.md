@@ -8,7 +8,7 @@ serialización del [modelo de datos](../data-model.md). El esquema Zod en
 ```jsonc
 {
   "meta": {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "generatedAt": "2026-12-10T14:30:00-05:00",
     "issues": [{ "tournament": "torneo-veredal", "severity": "warning", "message": "…" }]
   },
@@ -34,7 +34,7 @@ serialización del [modelo de datos](../data-model.md). El esquema Zod en
     "regulationUrl": "/media/9f8e7d.pdf",
     "info": null,
     "sections": ["standings", "schedule", "scorers", "goalkeepers", "cards", "regulation"],
-    "groups": [{ "name": "A", "standings": [{ "position": 1, "teamId": "…", "played": 5,
+    "groups": [{ "stage": "Segunda Ronda", "name": "Grupo A", "standings": [{ "position": 1, "teamId": "…", "played": 5,
       "won": 4, "drawn": 1, "lost": 0, "goalsFor": 12, "goalsAgainst": 3, "goalDiff": 9,
       "points": 13, "fairPlay": 2 }] }],
     "teams":   [{ "id": "…", "slug": "intralan-escavaciones", "name": "Intralan Escavaciones",

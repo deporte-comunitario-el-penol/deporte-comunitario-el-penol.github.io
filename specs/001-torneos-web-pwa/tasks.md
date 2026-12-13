@@ -99,12 +99,12 @@ implementación y deben fallar primero.
 ### Tests for User Story 1
 
 - [X] T026 [P] [US1] Escribir pruebas de posiciones en tests/unit/standings.test.ts. Casos: una tabla por vista de posiciones con sus filtros (incl. `Torneo` en base compartida), `Group.name` desde el encabezado anterior → filtro de grupo → `null`, orden según el `sort` de la vista, orden por defecto `PTS ↓, GD ↓, GF ↓, GC ↓, JL ↑` cuando falta la vista, cálculo de `StandingRow.position`, y PTS no numérico → error bloqueante (data-model.md `StandingRow.*`)
-- [X] T027 [P] [US1] Escribir la prueba e2e tests/e2e/standings.spec.ts: desde `/torneos/` llegar a un torneo en ≤ 2 toques; ver una tabla por grupo; sin scroll horizontal de página a 360 px; columnas equipo, PJ, DG y PTS visibles
+- [X] T027 [P] [US1] Escribir la prueba e2e tests/e2e/standings.spec.ts: desde `/torneos/` llegar a un torneo en ≤ 2 toques; ver una tabla por grupo; sin scroll horizontal de página a 360 px; columnas en el orden de Notion; equipo, PTS y PJ visibles
 
 ### Implementation for User Story 1
 
 - [X] T028 [US1] Implementar src/lib/domain/standings.ts (espejo de las vistas de posiciones según research D4; `Group.name` y `Team.group` de data-model.md, aplicación del `sort` de la vista sobre los valores oficiales de Notion, `StandingRow.position`) e integrarlo en src/lib/domain/build-tournament.ts (research D4; data-model.md `Group.standings`, `StandingRow.fairPlay` puede ser `null`)
-- [X] T029 [P] [US1] Crear src/components/StandingsTable.astro: en móvil, columna de equipo fija con nombres largos recortados con puntos suspensivos (nombre completo en `title` y en la ficha del equipo, T065) y PJ, DG y PTS visibles; las columnas PG, PE, PP, GF y GC se desplazan dentro de la tabla. En escritorio, todas las columnas. `<table>` semántica con encabezados accesibles
+- [X] T029 [P] [US1] Crear src/components/StandingsTable.astro: en móvil, columna de equipo fija con nombres largos recortados con puntos suspensivos (nombre completo en `title` y en la ficha del equipo, T065) y PTS y PJ visibles (orden de Notion: PTS, PJ, PG, PE, PP, GF, GC, DG, JL); el resto se desplaza dentro de la tabla. En escritorio, todas las columnas. `<table>` semántica con encabezados accesibles
 - [X] T030 [P] [US1] Crear src/components/TournamentTabs.astro con pestañas solo para las secciones presentes en `Tournament.sections`, en el orden de contracts/routes.md (FR-010)
 - [X] T031 [US1] Crear src/pages/torneos/index.astro con los torneos agrupados por disciplina (`disciplines` del snapshot) y tarjetas táctiles por torneo
 - [X] T032 [US1] Crear src/pages/torneos/[torneo]/index.astro con `getStaticPaths` desde el snapshot. La página muestra la sección Posiciones con una tabla por grupo, `UpdatedAt` con `Tournament.updatedAt` (no la hora general), el aviso cuando `Tournament.status` es `stale` o `empty`, y "Aún no hay información publicada" en secciones vacías

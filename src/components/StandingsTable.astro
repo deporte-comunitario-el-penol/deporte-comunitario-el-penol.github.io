@@ -1,37 +1,40 @@
 ---
 /**
- * Tabla de posiciones de un grupo. Columnas # y Equipo fijas; PJ, DG y PTS visibles a 360 px;
+ * Tabla de posiciones de un grupo, en el orden de columnas de Notion (PTS, PJ, PG, PE, PP, GF,
+ * GC, DG, JL). Columnas # y Equipo fijas; PTS y PJ visibles a 360 px;
  * el resto se desplaza dentro de la tabla (nunca la página).
  */
 import type { Group, Team } from '@/lib/domain/schema';
+import { slugify } from '@/lib/slug';
 
 interface Props {
   group: Group;
   teams: Map<string, Team>;
   /** Encabezado del grupo (h2/h3) */
-  headingLevel?: 2 | 3;
+  headingLevel?: 2 | 3 | 4;
 }
 const { group, teams, headingLevel = 2 } = Astro.props;
-const Heading = `h${headingLevel}` as 'h2' | 'h3';
+const Heading = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
 const showFairPlay = group.standings.some((r) => r.fairPlay !== null);
-const caption = group.name ?? 'Tabla de posiciones';
+const caption = [group.stage, group.name].filter(Boolean).join(' · ') || 'Tabla de posiciones';
+const headingId = `g-${slugify(caption)}`;
 const cols: Array<{ key: keyof (typeof group.standings)[number]; abbr: string; title: string; strong?: boolean }> = [
-  { key: 'played', abbr: 'PJ', title: 'Partidos jugados' },
-  { key: 'goalDiff', abbr: 'DG', title: 'Diferencia de goles' },
   { key: 'points', abbr: 'PTS', title: 'Puntos', strong: true },
+  { key: 'played', abbr: 'PJ', title: 'Partidos jugados' },
   { key: 'won', abbr: 'PG', title: 'Partidos ganados' },
   { key: 'drawn', abbr: 'PE', title: 'Partidos empatados' },
   { key: 'lost', abbr: 'PP', title: 'Partidos perdidos' },
   { key: 'goalsFor', abbr: 'GF', title: 'Goles a favor' },
   { key: 'goalsAgainst', abbr: 'GC', title: 'Goles en contra' },
+  { key: 'goalDiff', abbr: 'DG', title: 'Diferencia de goles' },
   ...(showFairPlay ? [{ key: 'fairPlay' as const, abbr: 'JL', title: 'Juego limpio' }] : []),
 ];
 const fmt = (key: string, v: unknown) =>
   v === null ? '–' : key === 'goalDiff' && typeof v === 'number' && v > 0 ? `+${v}` : String(v);
 ---
 
-<section class="mb-6" aria-labelledby={`g-${caption}`}>
-  {group.name && <Heading id={`g-${caption}`} class="mb-2 text-lg font-bold">{group.name}</Heading>}
+<section class="mb-6" aria-labelledby={group.name ? headingId : undefined}>
+  {group.name && <Heading id={headingId} class="mb-2 text-lg font-bold">{group.name}</Heading>}
   {
     group.standings.length === 0 ? (
       <p class="text-ink-muted">Aún no hay información publicada.</p>

@@ -3,15 +3,26 @@
 import TournamentTabs from '@/components/TournamentTabs.astro';
 import StatusNotice from '@/components/StatusNotice.astro';
 import type { SectionKey, Tournament } from '@/lib/domain/schema';
+import { stagesOf } from '@/lib/domain/stages';
 
 interface Props {
   tournament: Tournament;
   active: SectionKey;
 }
 const { tournament, active } = Astro.props;
+const stages = stagesOf(tournament);
 ---
 
 <p class="text-sm font-medium text-ink-muted">{tournament.discipline}</p>
-<h1 class="mb-3 text-2xl font-bold">{tournament.name}</h1>
+<h1 class:list={['text-2xl font-bold', stages.length === 1 ? 'mb-1' : 'mb-3']}>{tournament.name}</h1>
+{
+  stages.length === 1 && (
+    <p class="mb-3">
+      <span class="inline-flex items-center rounded-full bg-brand-100 px-3 py-0.5 text-sm font-semibold text-brand-800">
+        {stages[0]}
+      </span>
+    </p>
+  )
+}
 <StatusNotice tournament={tournament} />
 <TournamentTabs tournament={tournament} active={active} />

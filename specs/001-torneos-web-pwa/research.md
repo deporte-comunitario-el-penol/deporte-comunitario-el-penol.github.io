@@ -126,6 +126,12 @@ un token real y se validan en la primera tarea de implementación.
   separa los torneos que comparten base; adivinar métricas por alias de nombre: hay 4 variantes
   de "Goles en contra".
 
+- **Etapas** (2026-12-13): un título de la página del torneo (cualquier nivel) que no es
+  "Grupo X" ni el nombre de una sección, y que antecede a vistas enlazadas (pueden mediar
+  encabezados de grupo, archivos, subpáginas, separadores o textos vacíos), abre una etapa
+  ("Segunda Ronda", "Torneo A"). Cada vista hereda la etapa vigente; las tablas se agrupan por
+  etapa. Un título seguido solo del reglamento es estructural (no es contenido libre).
+
 ### D5. Framework y estilos: Astro (estático) + TypeScript strict + Tailwind CSS
 
 - **Decision**: Astro con `output: 'static'`, componentes `.astro` sin JS por defecto, y pequeñas

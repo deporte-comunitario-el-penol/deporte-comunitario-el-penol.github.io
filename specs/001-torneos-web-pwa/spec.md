@@ -8,6 +8,14 @@
 
 **Input**: User description: "Sitio web responsive (PWA) que muestra los torneos de Deporte Comunitario de El Peñol con la información de Notion: portada con programación de hoy por disciplina, noticias y patrocinadores; lista de torneos; y por cada torneo: tabla de posiciones por grupo, programación y resultados, goleadores, valla menos vencida, tarjetas y reglamento."
 
+## Clarifications
+
+### Session 2026-12-13
+
+- Q: ¿Se muestran títulos de la página de Notion como "Segunda Ronda" o "Torneo A" / "Torneo B"?
+  → A: Sí. Son etapas del torneo (ronda o división en la misma página); se muestran para que la
+  gente sepa en qué ronda está el torneo (FR-011).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Consultar la tabla de posiciones de un torneo (Priority: P1)
@@ -28,7 +36,7 @@ Veredal" y comparar cada fila de la tabla del Grupo A con la de Notion.
 1. **Given** la lista de torneos, **When** el usuario toca "Torneo Veredal", **Then** ve
    una sección por cada grupo (A, B, C) con su tabla de posiciones.
 2. **Given** una tabla de posiciones en un celular, **When** el usuario la mira, **Then** el
-   nombre del equipo, PJ, DG y PTS se leen sin hacer zoom ni scroll horizontal de la página; las
+   nombre del equipo, PTS y PJ se leen sin hacer zoom ni scroll horizontal de la página; las
    demás columnas son accesibles sin salir de la pantalla.
 3. **Given** que en Notion un equipo tiene 12 PTS, **When** el sitio se actualiza,
    **Then** el sitio muestra 12 PTS para ese equipo.
@@ -239,7 +247,10 @@ del torneo.
   y resultados, Goleadores, Valla menos vencida, Tarjetas y Reglamento. Las secciones sin datos
   en Notion se omiten.
 - **FR-011**: La tabla de posiciones DEBE mostrarse por grupo cuando el torneo tenga grupos,
-  con las columnas: posición, equipo, PJ, PG, PE, PP, GF, GC, DG, PTS.
+  con las columnas en el orden de Notion: posición, equipo, PTS, PJ, PG, PE, PP, GF, GC, DG (y JL si existe). Si la página de Notion
+  divide el torneo en **etapas** (títulos como "Segunda Ronda" o "Torneo A" / "Torneo B"), las
+  tablas se muestran bajo el título de su etapa, y la etapa (si es única) se ve en el encabezado
+  de todas las páginas del torneo.
 - **FR-012**: Programación y resultados DEBE separar próximos partidos de partidos jugados,
   agruparlos por fecha y fase, indicar victorias por W y permitir filtrar por equipo.
 - **FR-013**: Goleadores DEBE ordenarse por goles (descendente), valla menos vencida por goles

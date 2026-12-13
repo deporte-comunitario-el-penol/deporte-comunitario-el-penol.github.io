@@ -15,7 +15,7 @@ function tournament(id: string, slug: string, extra: Partial<Tournament> = {}): 
     regulationUrl: null,
     info: null,
     sections: ['standings'],
-    groups: [{ name: null, standings: [] }],
+    groups: [{ stage: null, name: null, standings: [] }],
     teams: [{ id: 't1', slug: 'equipo', name: 'Equipo', group: null, cards: { yellow: 0, blue: 0, red: 0 } }],
     matches: [],
     scorers: [],

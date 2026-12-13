@@ -126,3 +126,51 @@ describe('describeTournament (páginas reales)', () => {
     expect(missingViewIds.length).toBeGreaterThan(0);
   });
 });
+
+describe('etapas del torneo', () => {
+  const heading = (id: string, type: string, title: string) => ({ id, type, properties: { title: [[title]] }, parent_id: VEREDAL });
+
+  it('"Segunda Ronda" antes de los grupos: etapa de todas las tablas, no es contenido libre', () => {
+    const rm = clone(veredalFx) as unknown as RecordMap;
+    const page = rm.block[VEREDAL]!;
+    rm.block['etapa'] = heading('etapa', 'sub_sub_header', 'Segunda Ronda');
+    const firstGroup = page.content!.findIndex((id) => rm.block[id]?.type === 'sub_sub_header');
+    page.content!.splice(firstGroup, 0, 'etapa');
+    const { descriptor } = describeTournament(rm, VEREDAL, 'Torneo Veredal', 'Fútbol');
+    const standings = descriptor.views.filter((v) => v.section === 'standings');
+    expect(standings.map((v) => [v.stage, v.groupLabel])).toEqual([
+      ['Segunda Ronda', 'Grupo A'],
+      ['Segunda Ronda', 'Grupo B'],
+      ['Segunda Ronda', 'Grupo C'],
+    ]);
+    expect(descriptor.infoBlockIds).toEqual([]);
+  });
+
+  it('"Torneo A" / "Torneo B" dividen la página; un título del reglamento es estructural', () => {
+    const rm = clone(veredalFx) as unknown as RecordMap;
+    const page = rm.block[VEREDAL]!;
+    rm.block['reg'] = heading('reg', 'header', 'Reglamento');
+    rm.block['ta'] = heading('ta', 'header', 'Torneo A');
+    rm.block['tb'] = heading('tb', 'header', 'Torneo B');
+    const content = page.content!;
+    const views = content.filter((id) => rm.block[id]?.type === 'collection_view_page');
+    const file = content.find((id) => rm.block[id]?.type === 'file')!;
+    // Reglamento, archivo, Torneo A (2 primeras vistas), Torneo B (el resto)
+    page.content = ['reg', file, 'ta', ...views.slice(0, 2), 'tb', ...views.slice(2)];
+    const { descriptor } = describeTournament(rm, VEREDAL, 'Torneo Veredal', 'Fútbol');
+    expect(descriptor.views.map((v) => v.stage)).toEqual(['Torneo A', 'Torneo A', ...views.slice(2).map(() => 'Torneo B')]);
+    expect(descriptor.infoBlockIds).toEqual([]);
+    expect(descriptor.regulation).not.toBeNull();
+  });
+
+  it('un título que nombra una sección no es etapa; sin títulos la etapa es null', () => {
+    const rm = clone(gremiosFx) as unknown as RecordMap;
+    const page = rm.block[GREMIOS]!;
+    rm.block['tp'] = { ...heading('tp', 'header', 'Tabla de posiciones'), parent_id: GREMIOS };
+    const idx = page.content!.findIndex((id) => rm.block[id]?.type === 'collection_view_page');
+    page.content!.splice(idx, 0, 'tp');
+    const { descriptor } = describeTournament(rm, GREMIOS, 'Torneo Gremios', 'Fútbol 7');
+    expect(descriptor.views.every((v) => v.stage === null)).toBe(true);
+    expect(descriptor.infoBlockIds).toEqual([]);
+  });
+});

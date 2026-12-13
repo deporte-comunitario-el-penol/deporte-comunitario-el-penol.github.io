@@ -20,6 +20,8 @@ export interface ViewDescriptor {
   filters: ViewFilter[];
   sort: ViewSort[];
   groupLabel: string | null;
+  /** Etapa del torneo ("Segunda Ronda", "Torneo A") según los títulos de la página (research D4). */
+  stage: string | null;
   /** id de propiedad del sitio publicado → nombre */
   propertyNames: Record<string, string>;
 }
@@ -59,6 +61,40 @@ export function titleOf(b: NotionBlock | undefined): string {
 const isGroupHeading = (b: NotionBlock | undefined) =>
   !!b && HEADINGS.has(b.type) && /^grupo\b/.test(normalizeName(titleOf(b)));
 const isEmptyText = (b: NotionBlock | undefined) => !!b && b.type === 'text' && titleOf(b) === '';
+/** Bloques que pueden mediar entre el título de una etapa y sus vistas. */
+const PASS_THROUGH = new Set(['divider', 'page', 'file', 'pdf']);
+
+/**
+ * Clasifica los títulos de la página: etapa (abre una sección con vistas), o estructural
+ * (precede solo a archivos/reglamento). El resto es contenido libre.
+ */
+function classifyHeadings(top: NotionBlock[]): { stages: Set<string>; structural: Set<string> } {
+  const stages = new Set<string>();
+  const structural = new Set<string>();
+  for (let i = 0; i < top.length; i++) {
+    const h = top[i]!;
+    if (!HEADINGS.has(h.type) || isGroupHeading(h)) continue;
+    let j = i + 1;
+    let sawFile = false;
+    while (j < top.length) {
+      const b = top[j]!;
+      if (VIEW_TYPES.has(b.type)) break;
+      if (isEmptyText(b) || isGroupHeading(b) || PASS_THROUGH.has(b.type)) {
+        if (b.type === 'file' || b.type === 'pdf') sawFile = true;
+        j++;
+        continue;
+      }
+      break;
+    }
+    const nextIsView = j < top.length && VIEW_TYPES.has(top[j]!.type);
+    const namesSection = sectionFromViewTitle(titleOf(h)) !== null;
+    // Título que antecede vistas y no nombra una sección → etapa ("Segunda Ronda", "Torneo A").
+    if (nextIsView && !namesSection) stages.add(h.id);
+    // Título de una vista ("Tabla de posiciones") o del reglamento → estructural, no contenido.
+    else if (nextIsView || sawFile || namesSection) structural.add(h.id);
+  }
+  return { stages, structural };
+}
 
 function pageIdOf(b: NotionBlock): string | null {
   if (b.type === 'page') return b.id;
@@ -153,20 +189,15 @@ export function describeTournament(
   }
   const top = (page.content ?? []).map((id) => rm.block[id]).filter((b): b is NotionBlock => !!b && b.alive !== false);
 
-  // Encabezados que preceden directamente a una vista (ignorando textos vacíos) son estructurales.
-  const structuralHeadings = new Set<string>();
-  for (let i = 0; i < top.length; i++) {
-    if (!HEADINGS.has(top[i]!.type)) continue;
-    let j = i + 1;
-    while (j < top.length && isEmptyText(top[j])) j++;
-    if (j < top.length && VIEW_TYPES.has(top[j]!.type)) structuralHeadings.add(top[i]!.id);
-  }
+  const { stages, structural } = classifyHeadings(top);
 
   let lastHeading: NotionBlock | undefined;
+  let stage: string | null = null;
   for (const b of top) {
     if (HEADINGS.has(b.type)) {
       lastHeading = b;
-      if (!structuralHeadings.has(b.id) && !isGroupHeading(b)) descriptor.infoBlockIds.push(b.id);
+      if (stages.has(b.id)) stage = titleOf(b) || null;
+      else if (!structural.has(b.id) && !isGroupHeading(b)) descriptor.infoBlockIds.push(b.id);
       continue;
     }
     if (VIEW_TYPES.has(b.type)) {
@@ -191,7 +222,7 @@ export function describeTournament(
 
       let groupLabel: string | null = null;
       if (section === 'standings') {
-        if (lastHeading && structuralHeadings.has(lastHeading.id) && isGroupHeading(lastHeading)) {
+        if (lastHeading && isGroupHeading(lastHeading)) {
           groupLabel = titleOf(lastHeading);
         } else {
           const gf = filters.find(
@@ -209,6 +240,7 @@ export function describeTournament(
         filters,
         sort: parseViewSort(view),
         groupLabel,
+        stage,
         propertyNames,
       });
       lastHeading = undefined;

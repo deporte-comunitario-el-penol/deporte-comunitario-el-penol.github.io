@@ -18,10 +18,12 @@ test.describe('US1: tabla de posiciones', () => {
     await expect(first).toContainText('+4');
   });
 
-  test('columnas Equipo, PJ, DG y PTS visibles y sin scroll horizontal de página', async ({ page }) => {
+  test('columnas en el orden de Notion; Equipo, PTS y PJ visibles y sin scroll horizontal de página', async ({ page }) => {
     await page.goto('torneos/torneo-veredal/');
     const table = page.getByRole('table').first();
-    for (const name of ['Equipo', 'PJ', 'DG', 'PTS']) {
+    const headers = await table.getByRole('columnheader').allTextContents();
+    expect(headers.map((h) => h.trim()).slice(1)).toEqual(['Equipo', 'PTS', 'PJ', 'PG', 'PE', 'PP', 'GF', 'GC', 'DG', 'JL']);
+    for (const name of ['Equipo', 'PTS', 'PJ']) {
       const header = table.getByRole('columnheader', { name, exact: true });
       await expect(header).toBeInViewport();
     }
@@ -39,5 +41,25 @@ test.describe('US1: tabla de posiciones', () => {
     await page.goto('torneos/torneo-nocturno/');
     await expect(page.getByRole('status')).toContainText('No pudimos actualizar este torneo');
     await expect(page.locator('footer time')).toHaveAttribute('datetime', '2026-12-11T09:00:00Z');
+  });
+});
+
+test.describe('Etapas del torneo', () => {
+  test('una sola etapa se ve en el encabezado de todas las páginas del torneo', async ({ page }) => {
+    for (const path of ['torneos/torneo-veredal/', 'torneos/torneo-veredal/programacion/', 'torneos/torneo-veredal/goleadores/']) {
+      await page.goto(path);
+      await expect(page.locator('main').getByText('Segunda Ronda', { exact: true })).toBeVisible();
+    }
+    // Torneo sin etapas: no muestra nada
+    await page.goto('torneos/torneo-gremios/');
+    await expect(page.getByText('Segunda Ronda')).toHaveCount(0);
+  });
+
+  test('dos divisiones en la misma página: cada tabla bajo el título de su etapa', async ({ page }) => {
+    await page.goto('torneos/torneo-nocturno/');
+    await expect(page.getByRole('heading', { level: 3, name: 'Torneo A' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 3, name: 'Torneo B' })).toBeVisible();
+    await expect(page.getByRole('table', { name: 'Torneo A · Grupo A' })).toContainText('Las Águilas');
+    await expect(page.getByRole('table', { name: 'Torneo B · Grupo B' })).toContainText('Real Peñol');
   });
 });

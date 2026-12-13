@@ -3,6 +3,8 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import StandingsTable from '@/components/StandingsTable.astro';
 import TournamentHeader from '@/components/TournamentHeader.astro';
 import { getTournaments, teamsById } from '@/lib/snapshot';
+import { groupByStage, stagesOf } from '@/lib/domain/stages';
+import { slugify } from '@/lib/slug';
 import type { Tournament } from '@/lib/domain/schema';
 
 export function getStaticPaths() {
@@ -15,6 +17,10 @@ interface Props {
 const { tournament } = Astro.props;
 const teams = teamsById(tournament);
 const groups = tournament.groups.filter((g) => g.standings.length > 0);
+// Con varias etapas ("Torneo A" / "Torneo B") cada una lleva su título; una sola etapa ya se ve
+// en el encabezado del torneo.
+const multiStage = stagesOf(tournament).length > 1;
+const sections = groupByStage(groups);
 ---
 
 <BaseLayout
@@ -30,7 +36,20 @@ const groups = tournament.groups.filter((g) => g.standings.length > 0);
       (groups.length === 0 ? (
         <p class="text-ink-muted">Aún no hay información publicada.</p>
       ) : (
-        groups.map((group) => <StandingsTable group={group} teams={teams} headingLevel={3} />)
+        sections.map((s) =>
+          multiStage && s.stage ? (
+            <section class="mb-2" aria-labelledby={`etapa-${slugify(s.stage)}`}>
+              <h3 id={`etapa-${slugify(s.stage)}`} class="mb-3 border-l-4 border-accent pl-2 text-xl font-bold">
+                {s.stage}
+              </h3>
+              {s.groups.map((group) => (
+                <StandingsTable group={group} teams={teams} headingLevel={4} />
+              ))}
+            </section>
+          ) : (
+            s.groups.map((group) => <StandingsTable group={group} teams={teams} headingLevel={3} />)
+          ),
+        )
       ))
   }
 </BaseLayout>

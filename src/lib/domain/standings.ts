@@ -71,6 +71,7 @@ export function buildStandings(ctx: BuildContext): Group[] {
     const names = [...new Set(ctx.teams.map((t) => t.group))].sort((a, b) => String(a).localeCompare(String(b), 'es'));
     const groupOf = new Map(ctx.teams.map((t) => [normalizeId(t.id), t.group]));
     return names.map((name) => ({
+      stage: null,
       name: name === null ? null : names.length > 1 ? `Grupo ${name}` : null,
       standings: sorted.filter((r) => groupOf.get(normalizeId(r.id)) === name).map((r, i) => toStandingRow(r, i + 1)),
     }));
@@ -84,6 +85,6 @@ export function buildStandings(ctx: BuildContext): Group[] {
     }
     const rows = onlyKnown(src.rows.filter((r) => matchesFilters(r, view.filters)));
     const sort = view.sort.length > 0 ? view.sort : defaultSort(rows[0]?.properties);
-    return [{ name: view.groupLabel, standings: sortRows(rows, sort).map((r, i) => toStandingRow(r, i + 1)) }];
+    return [{ stage: view.stage, name: view.groupLabel, standings: sortRows(rows, sort).map((r, i) => toStandingRow(r, i + 1)) }];
   });
 }

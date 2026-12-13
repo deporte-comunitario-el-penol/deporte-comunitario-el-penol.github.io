@@ -4,7 +4,7 @@
  */
 import { z } from 'zod';
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 const int = z.number().int();
 const nonNegInt = int.min(0);
@@ -110,6 +110,8 @@ export const StandingRowSchema = z.object({
 export type StandingRow = z.infer<typeof StandingRowSchema>;
 
 export const GroupSchema = z.object({
+  /** Etapa del torneo ("Segunda Ronda", "Torneo A") o null */
+  stage: z.string().nullable(),
   name: z.string().nullable(),
   standings: z.array(StandingRowSchema),
 });
