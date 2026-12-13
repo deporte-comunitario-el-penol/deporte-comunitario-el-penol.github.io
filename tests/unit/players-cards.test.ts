@@ -70,26 +70,12 @@ describe('tarjetas', () => {
     expect(cardType('Verde')).toBeNull();
   });
 
-  it('datos reales: todas las tarjetas, con Pagada y Nota y ninguna otra propiedad', () => {
+  it('datos reales: todas las tarjetas, sin Pagada ni Nota en el resultado', () => {
     const { tournament } = build();
     expect(tournament.cards.length).toBe(tarjetas.rows.length);
-    const raw = new Map((tarjetas.rows as OfficialRow[]).map((r) => [r.id, r.properties]));
-    for (const c of tournament.cards) {
-      expect(Object.keys(c).sort()).toEqual(['id', 'matchId', 'note', 'paid', 'playerId', 'teamId', 'type']);
-      expect(c.paid).toBe(raw.get(c.id)!['Pagada']!.checkbox);
-    }
-  });
-
-  it('Nota con texto se publica; sin columna Pagada → paid null', () => {
-    const { tournament } = build((sources) => {
-      const rows = sources.get(normalizeId(tarjetas.dataSource.id))!.rows;
-      rows[0]!.properties['Nota'] = { id: 'n', type: 'rich_text', rich_text: [{ plain_text: '2 fechas de sanción' }] };
-      delete rows[1]!.properties['Pagada'];
-    });
-    const byId = new Map(tournament.cards.map((c) => [c.id, c]));
-    const rows = tarjetas.rows as OfficialRow[];
-    expect(byId.get(rows[0]!.id)!.note).toBe('2 fechas de sanción');
-    expect(byId.get(rows[1]!.id)!.paid).toBeNull();
+    const json = JSON.stringify(tournament.cards);
+    expect(json).not.toMatch(/pagad|nota/i);
+    for (const c of tournament.cards) expect(Object.keys(c).sort()).toEqual(['id', 'matchId', 'playerId', 'teamId', 'type']);
   });
 
   it('ordenadas por fecha del partido, más reciente primero; sin partido al final', () => {

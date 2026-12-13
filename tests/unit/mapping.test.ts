@@ -69,11 +69,11 @@ describe('extracción de valores con datos reales', () => {
     expect(asRelationIds(findProp(m, ALIASES.homeTeam)).length).toBe(1);
   });
 
-  it('tarjetas: select de tipo, Pagada y Nota', () => {
+  it('tarjetas: select de tipo y nunca expone Pagada', () => {
     const c = rows(tarjetas)[0]!.properties;
     expect(asStrings(findProp(c, ALIASES.cardType))[0]).toMatch(/amarilla|azul|roja/i);
-    expect(typeof asBoolean(findProp(c, ALIASES.cardPaid))).toBe('boolean');
-    expect(asText(findProp(c, ALIASES.cardNote))).toBe('');
+    expect(Object.values(ALIASES).flat().map(normalizeName)).not.toContain('pagada');
+    expect(Object.values(ALIASES).flat().map(normalizeName)).not.toContain('nota');
   });
 });
 

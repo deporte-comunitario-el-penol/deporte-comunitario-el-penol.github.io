@@ -1,6 +1,6 @@
 {
   "meta": {
-    "schemaVersion": 2,
+    "schemaVersion": 1,
     "generatedAt": "2026-12-13T14:30:00Z",
     "issues": [
       {
@@ -536,36 +536,28 @@
           "type": "yellow",
           "playerId": "p1",
           "teamId": "v-a1",
-          "matchId": "v-m1",
-          "paid": true,
-          "note": null
+          "matchId": "v-m1"
         },
         {
           "id": "c2",
           "type": "yellow",
           "playerId": "p2",
           "teamId": "v-a2",
-          "matchId": "v-m1",
-          "paid": false,
-          "note": null
+          "matchId": "v-m1"
         },
         {
           "id": "c3",
           "type": "blue",
           "playerId": "p1",
           "teamId": "v-a1",
-          "matchId": "v-m3",
-          "paid": false,
-          "note": null
+          "matchId": "v-m3"
         },
         {
           "id": "c4",
           "type": "red",
           "playerId": null,
           "teamId": "v-a3",
-          "matchId": "v-m3",
-          "paid": false,
-          "note": "2 fechas de sanción"
+          "matchId": "v-m3"
         }
       ]
     },

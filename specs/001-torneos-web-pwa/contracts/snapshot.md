@@ -8,7 +8,7 @@ serialización del [modelo de datos](../data-model.md). El esquema Zod en
 ```jsonc
 {
   "meta": {
-    "schemaVersion": 2,
+    "schemaVersion": 1,
     "generatedAt": "2026-12-10T14:30:00-05:00",
     "issues": [{ "tournament": "torneo-veredal", "severity": "warning", "message": "…" }]
   },
@@ -44,8 +44,7 @@ serialización del [modelo de datos](../data-model.md). El esquema Zod en
                   "status": "played", "homeGoals": 1, "awayGoals": 6, "walkover": null }],
     "players": [{ "id": "…", "name": "…", "teamId": "…", "goals": 3,
                   "isGoalkeeper": false, "goalsConceded": null }],
-    "cards":   [{ "id": "…", "type": "yellow", "playerId": "…", "teamId": "…", "matchId": "…",
-                 "paid": false, "note": "2 fechas de sanción" }]
+    "cards":   [{ "id": "…", "type": "yellow", "playerId": "…", "teamId": "…", "matchId": "…" }]
   }]
 }
 ```
@@ -57,8 +56,7 @@ serialización del [modelo de datos](../data-model.md). El esquema Zod en
 - Las rutas de `/media/` del snapshot anterior se descargan de nuevo del sitio publicado al
   reutilizarlo.
 - `tournaments` contiene exactamente los torneos de la portada actual de Notion (FR-024).
-- El snapshot no contiene el token ni propiedades de Notion fuera del mapeo (FR-023). `schemaVersion` 2
-  agregó `Card.paid` y `Card.note`.
+- El snapshot no contiene datos internos (`Pagada`, notas de tarjetas) ni el token.
 
 ## Manifiesto de estructura
 

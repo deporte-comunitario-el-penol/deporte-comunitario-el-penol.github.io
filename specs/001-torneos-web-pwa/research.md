@@ -29,8 +29,7 @@ un token real y se validan en la primera tarea de implementación.
    - *Jugadores*: `Nombre` (title), `Equipo` (relation), `Goles` (rollup), `Es arquero`
      (checkbox), `Goles en contra` (formula).
    - *Tarjetas por partido*: `ID` (title), `Tarjeta` (select), `Nombre` (relation a jugador),
-     `Equipo` (relation), `Partido` (relation), `Pagada` (checkbox) y `Nota` (rich_text), que se publican por decisión del
-     administrador (FR-023, 2026-12-13).
+     `Equipo` (relation), `Partido` (relation), `Pagada` (checkbox, interno, NO se publica).
    - Los nombres de bases varían entre torneos ("V001 Programación Veredal Fútbol"); los
      nombres de propiedades parecen consistentes porque los torneos se duplican de una plantilla
      **[VERIFICAR EN SPIKE en los 11 torneos]**.
