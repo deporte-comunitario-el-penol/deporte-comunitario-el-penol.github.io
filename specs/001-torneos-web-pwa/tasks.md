@@ -166,7 +166,7 @@ implementación y deben fallar primero.
 
 ### Tests for User Story 4
 
-- [ ] T046 [P] [US4] Escribir pruebas de jugadores y tarjetas en tests/unit/players-cards.test.ts:
+- [X] T046 [P] [US4] Escribir pruebas de jugadores y tarjetas en tests/unit/players-cards.test.ts:
   - goleadores: `Player.goals > 0`, orden descendente y empates por nombre;
   - valla: solo `Player.isGoalkeeper`, orden ascendente por `Player.goalsConceded`;
   - `Card.type` desde el select con alias de texto;
@@ -175,9 +175,9 @@ implementación y deben fallar primero.
 
 ### Implementation for User Story 4
 
-- [ ] T047 [US4] Implementar src/lib/domain/players.ts y src/lib/domain/cards.ts según data-model.md: `Player.teamId` (anulable), `Player.isGoalkeeper`, `Player.goals`, `Player.goalsConceded`, `Card.type`, `Card.playerId`/`Card.teamId`/`Card.matchId` (anulables) y `Team.cards` desde los conteos opcionales (0 si faltan); e integrarlos en src/lib/domain/build-tournament.ts
-- [ ] T048 [P] [US4] Crear src/components/StatList.astro (lista ordenada con posición, nombre, equipo y valor) y src/components/CardBadge.astro, que distingue el tipo de tarjeta por color y por texto (FR-014)
-- [ ] T049 [US4] Crear src/pages/torneos/[torneo]/goleadores.astro, valla-menos-vencida.astro y tarjetas.astro, cada una generada solo si su sección existe (FR-010, FR-013)
+- [X] T047 [US4] Implementar src/lib/domain/players.ts y src/lib/domain/cards.ts según data-model.md: `Player.teamId` (anulable), `Player.isGoalkeeper`, `Player.goals`, `Player.goalsConceded`, `Card.type`, `Card.playerId`/`Card.teamId`/`Card.matchId` (anulables) y `Team.cards` desde los conteos opcionales (0 si faltan); e integrarlos en src/lib/domain/build-tournament.ts
+- [X] T048 [P] [US4] Crear src/components/StatList.astro (lista ordenada con posición, nombre, equipo y valor) y src/components/CardBadge.astro, que distingue el tipo de tarjeta por color y por texto (FR-014)
+- [X] T049 [US4] Crear src/pages/torneos/[torneo]/goleadores.astro, valla-menos-vencida.astro y tarjetas.astro, cada una generada solo si su sección existe (FR-010, FR-013)
 
 **Checkpoint**: US4 funciona sola sobre la base
 

@@ -1,0 +1,17 @@
+---
+/** Encabezado común de las páginas de un torneo: disciplina, nombre, aviso de estado y pestañas. */
+import TournamentTabs from '@/components/TournamentTabs.astro';
+import StatusNotice from '@/components/StatusNotice.astro';
+import type { SectionKey, Tournament } from '@/lib/domain/schema';
+
+interface Props {
+  tournament: Tournament;
+  active: SectionKey;
+}
+const { tournament, active } = Astro.props;
+---
+
+<p class="text-sm font-medium text-ink-muted">{tournament.discipline}</p>
+<h1 class="mb-3 text-2xl font-bold">{tournament.name}</h1>
+<StatusNotice tournament={tournament} />
+<TournamentTabs tournament={tournament} active={active} />

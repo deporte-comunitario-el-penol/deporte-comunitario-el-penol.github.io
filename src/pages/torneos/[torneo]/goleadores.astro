@@ -1,0 +1,34 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import TournamentHeader from '@/components/TournamentHeader.astro';
+import StatList from '@/components/StatList.astro';
+import { getTournaments, teamsById } from '@/lib/snapshot';
+import type { Tournament } from '@/lib/domain/schema';
+
+export function getStaticPaths() {
+  return getTournaments()
+    .filter((t) => t.sections.includes('scorers'))
+    .map((tournament) => ({ params: { torneo: tournament.slug }, props: { tournament } }));
+}
+
+interface Props {
+  tournament: Tournament;
+}
+const { tournament } = Astro.props;
+const teams = teamsById(tournament);
+const players = new Map(tournament.players.map((p) => [p.id, p]));
+const items = tournament.scorers.flatMap((id) => {
+  const p = players.get(id);
+  return p ? [{ id, name: p.name, team: p.teamId ? (teams.get(p.teamId)?.name ?? null) : null, value: p.goals }] : [];
+});
+---
+
+<BaseLayout
+  title={`Goleadores · ${tournament.name}`}
+  description={`Tabla de goleadores de ${tournament.name}, El Peñol.`}
+  updatedAt={tournament.updatedAt}
+>
+  <TournamentHeader tournament={tournament} active="scorers" />
+  <h2 class="mb-3 text-xl font-bold">Goleadores</h2>
+  <StatList items={items} metric="Goles" />
+</BaseLayout>

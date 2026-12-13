@@ -1,8 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import MatchList from '@/components/MatchList.astro';
-import TournamentTabs from '@/components/TournamentTabs.astro';
-import StatusNotice from '@/components/StatusNotice.astro';
+import TournamentHeader from '@/components/TournamentHeader.astro';
 import { getTournaments, teamsById } from '@/lib/snapshot';
 import { groupSchedule } from '@/lib/domain/schedule';
 import type { Tournament } from '@/lib/domain/schema';
@@ -27,10 +26,7 @@ const options = [...tournament.teams].sort((a, b) => a.name.localeCompare(b.name
   description={`Programación y resultados de ${tournament.name} (${tournament.discipline}), El Peñol.`}
   updatedAt={tournament.updatedAt}
 >
-  <p class="text-sm font-medium text-ink-muted">{tournament.discipline}</p>
-  <h1 class="mb-3 text-2xl font-bold">{tournament.name}</h1>
-  <StatusNotice tournament={tournament} />
-  <TournamentTabs tournament={tournament} active="schedule" />
+  <TournamentHeader tournament={tournament} active="schedule" />
 
   <div class="mb-4" hidden>
     <label for="filtro-equipo" class="mb-1 block text-sm font-medium">Filtrar por equipo</label>

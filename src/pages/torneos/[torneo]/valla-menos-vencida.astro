@@ -1,0 +1,36 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import TournamentHeader from '@/components/TournamentHeader.astro';
+import StatList from '@/components/StatList.astro';
+import { getTournaments, teamsById } from '@/lib/snapshot';
+import type { Tournament } from '@/lib/domain/schema';
+
+export function getStaticPaths() {
+  return getTournaments()
+    .filter((t) => t.sections.includes('goalkeepers'))
+    .map((tournament) => ({ params: { torneo: tournament.slug }, props: { tournament } }));
+}
+
+interface Props {
+  tournament: Tournament;
+}
+const { tournament } = Astro.props;
+const teams = teamsById(tournament);
+const players = new Map(tournament.players.map((p) => [p.id, p]));
+const items = tournament.goalkeepers.flatMap((id) => {
+  const p = players.get(id);
+  return p
+    ? [{ id, name: p.name, team: p.teamId ? (teams.get(p.teamId)?.name ?? null) : null, value: p.goalsConceded }]
+    : [];
+});
+---
+
+<BaseLayout
+  title={`Valla menos vencida · ${tournament.name}`}
+  description={`Arqueros con menos goles recibidos en ${tournament.name}, El Peñol.`}
+  updatedAt={tournament.updatedAt}
+>
+  <TournamentHeader tournament={tournament} active="goalkeepers" />
+  <h2 class="mb-3 text-xl font-bold">Valla menos vencida</h2>
+  <StatList items={items} metric="Goles recibidos" />
+</BaseLayout>

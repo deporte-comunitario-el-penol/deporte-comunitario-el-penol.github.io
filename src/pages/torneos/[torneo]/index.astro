@@ -1,8 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import StandingsTable from '@/components/StandingsTable.astro';
-import TournamentTabs from '@/components/TournamentTabs.astro';
-import StatusNotice from '@/components/StatusNotice.astro';
+import TournamentHeader from '@/components/TournamentHeader.astro';
 import { getTournaments, teamsById } from '@/lib/snapshot';
 import type { Tournament } from '@/lib/domain/schema';
 
@@ -23,10 +22,7 @@ const groups = tournament.groups.filter((g) => g.standings.length > 0);
   description={`Tabla de posiciones de ${tournament.name} (${tournament.discipline}), El Peñol.`}
   updatedAt={tournament.updatedAt}
 >
-  <p class="text-sm font-medium text-ink-muted">{tournament.discipline}</p>
-  <h1 class="mb-3 text-2xl font-bold">{tournament.name}</h1>
-  <StatusNotice tournament={tournament} />
-  <TournamentTabs tournament={tournament} active="standings" />
+  <TournamentHeader tournament={tournament} active="standings" />
 
   <h2 class="sr-only">Posiciones</h2>
   {

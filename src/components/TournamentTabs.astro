@@ -13,6 +13,9 @@ const { tournament, active } = Astro.props;
 const ROUTES: Partial<Record<SectionKey, { label: string; path: string }>> = {
   standings: { label: 'Posiciones', path: '' },
   schedule: { label: 'Programación', path: 'programacion/' },
+  scorers: { label: 'Goleadores', path: 'goleadores/' },
+  goalkeepers: { label: 'Valla', path: 'valla-menos-vencida/' },
+  cards: { label: 'Tarjetas', path: 'tarjetas/' },
 };
 const tabs = tournament.sections.flatMap((key) => {
   const r = ROUTES[key];

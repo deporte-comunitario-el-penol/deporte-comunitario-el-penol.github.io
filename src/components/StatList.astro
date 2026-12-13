@@ -1,0 +1,42 @@
+---
+/** Lista ordenada de estadísticas: posición (empates comparten puesto), nombre, equipo y valor. */
+interface Item {
+  id: string;
+  name: string;
+  team: string | null;
+  value: number | null;
+}
+interface Props {
+  items: Item[];
+  /** Nombre de la métrica (encabezado de la columna de valor) */
+  metric: string;
+  empty?: string;
+}
+const { items, metric, empty = 'Aún no hay información publicada.' } = Astro.props;
+const ranked = items.map((item, i) => {
+  const firstTie = items.findIndex((x) => x.value === item.value);
+  return { ...item, position: firstTie === -1 ? i + 1 : firstTie + 1 };
+});
+---
+
+{
+  ranked.length === 0 ? (
+    <p class="text-ink-muted">{empty}</p>
+  ) : (
+    <ol class="divide-y divide-line rounded-lg border border-line" aria-label={metric}>
+      {ranked.map((it) => (
+        <li class="flex min-h-14 items-center gap-3 px-3 py-2">
+          <span class="w-6 shrink-0 text-center text-sm tabular-nums text-ink-muted">{it.position}</span>
+          <span class="min-w-0 flex-1">
+            <span class="block truncate font-medium">{it.name}</span>
+            {it.team && <span class="block truncate text-sm text-ink-muted">{it.team}</span>}
+          </span>
+          <span class="shrink-0 text-right">
+            <span class="block text-lg font-bold tabular-nums">{it.value ?? '–'}</span>
+            <span class="block text-xs text-ink-muted">{metric}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  )
+}

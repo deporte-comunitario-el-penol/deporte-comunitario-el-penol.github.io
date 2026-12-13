@@ -11,6 +11,8 @@ import { ALIASES, asNumber, asStrings, asText, findProp, type Props } from '../n
 import { SlugRegistry } from '../slug';
 import { buildStandings } from './standings';
 import { buildMatches } from './matches';
+import { buildPlayers } from './players';
+import { buildCards } from './cards';
 import {
   SectionKeySchema,
   type Card,
@@ -65,8 +67,8 @@ export interface BuildSteps {
 export const defaultSteps: BuildSteps = {
   standings: buildStandings,
   matches: buildMatches,
-  players: () => ({ players: [], scorers: [], goalkeepers: [] }),
-  cards: () => [],
+  players: buildPlayers,
+  cards: buildCards,
 };
 
 export interface BuildInput {

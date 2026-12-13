@@ -1,0 +1,104 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import TournamentHeader from '@/components/TournamentHeader.astro';
+import CardBadge from '@/components/CardBadge.astro';
+import { getTournaments, teamsById } from '@/lib/snapshot';
+import { formatKickoff } from '@/lib/format';
+import type { Card, Tournament } from '@/lib/domain/schema';
+
+export function getStaticPaths() {
+  return getTournaments()
+    .filter((t) => t.sections.includes('cards'))
+    .map((tournament) => ({ params: { torneo: tournament.slug }, props: { tournament } }));
+}
+
+interface Props {
+  tournament: Tournament;
+}
+const { tournament } = Astro.props;
+const teams = teamsById(tournament);
+const players = new Map(tournament.players.map((p) => [p.id, p]));
+const matches = new Map(tournament.matches.map((m) => [m.id, m]));
+const teamName = (id: string | null) => (id ? (teams.get(id)?.name ?? null) : null);
+
+// Totales por equipo (conteos calculados por Notion)
+const totals = tournament.teams
+  .filter((t) => t.cards.yellow + t.cards.blue + t.cards.red > 0)
+  .sort(
+    (a, b) =>
+      b.cards.red - a.cards.red ||
+      b.cards.blue - a.cards.blue ||
+      b.cards.yellow - a.cards.yellow ||
+      a.name.localeCompare(b.name, 'es'),
+  );
+
+// Tarjetas por partido, en el orden del snapshot (más reciente primero)
+const byMatch: Array<{ key: string; title: string; when: string | null; cards: Card[] }> = [];
+for (const c of tournament.cards) {
+  const key = c.matchId ?? 'sin-partido';
+  let g = byMatch.find((x) => x.key === key);
+  if (!g) {
+    const m = c.matchId ? matches.get(c.matchId) : undefined;
+    g = m
+      ? {
+          key,
+          title: `${teamName(m.homeTeamId) ?? 'Por definir'} vs ${teamName(m.awayTeamId) ?? 'Por definir'}`,
+          when: formatKickoff(m.kickoff),
+          cards: [],
+        }
+      : { key, title: 'Sin partido asociado', when: null, cards: [] };
+    byMatch.push(g);
+  }
+  g.cards.push(c);
+}
+---
+
+<BaseLayout
+  title={`Tarjetas · ${tournament.name}`}
+  description={`Tarjetas de ${tournament.name}, El Peñol.`}
+  updatedAt={tournament.updatedAt}
+>
+  <TournamentHeader tournament={tournament} active="cards" />
+
+  {
+    totals.length > 0 && (
+      <section class="mb-6">
+        <h2 class="mb-3 text-xl font-bold">Por equipo</h2>
+        <ul class="divide-y divide-line rounded-lg border border-line">
+          {totals.map((t) => (
+            <li class="flex min-h-12 flex-wrap items-center justify-between gap-2 px-3 py-2">
+              <span class="font-medium">{t.name}</span>
+              <span class="flex flex-wrap gap-1">
+                {t.cards.yellow > 0 && <CardBadge type="yellow" count={t.cards.yellow} />}
+                {t.cards.blue > 0 && <CardBadge type="blue" count={t.cards.blue} />}
+                {t.cards.red > 0 && <CardBadge type="red" count={t.cards.red} />}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <section>
+    <h2 class="mb-3 text-xl font-bold">Por partido</h2>
+    {byMatch.length === 0 && <p class="text-ink-muted">Aún no hay información publicada.</p>}
+    {
+      byMatch.map((g) => (
+        <article class="mb-4 rounded-lg border border-line p-3">
+          <h3 class="font-semibold">{g.title}</h3>
+          {g.when && <p class="mb-2 text-sm text-ink-muted">{g.when}</p>}
+          <ul class="space-y-1.5">
+            {g.cards.map((c) => (
+              <li class="flex flex-wrap items-center gap-2">
+                <CardBadge type={c.type} />
+                <span class="font-medium">{(c.playerId && players.get(c.playerId)?.name) || 'Jugador sin registrar'}</span>
+                {teamName(c.teamId) && <span class="text-sm text-ink-muted">{teamName(c.teamId)}</span>}
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))
+    }
+  </section>
+</BaseLayout>
