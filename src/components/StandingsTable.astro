@@ -1,0 +1,83 @@
+---
+/**
+ * Tabla de posiciones de un grupo. Columnas # y Equipo fijas; PJ, DG y PTS visibles a 360 px;
+ * el resto se desplaza dentro de la tabla (nunca la página).
+ */
+import type { Group, Team } from '@/lib/domain/schema';
+
+interface Props {
+  group: Group;
+  teams: Map<string, Team>;
+  /** Encabezado del grupo (h2/h3) */
+  headingLevel?: 2 | 3;
+}
+const { group, teams, headingLevel = 2 } = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+const showFairPlay = group.standings.some((r) => r.fairPlay !== null);
+const caption = group.name ?? 'Tabla de posiciones';
+const cols: Array<{ key: keyof (typeof group.standings)[number]; abbr: string; title: string; strong?: boolean }> = [
+  { key: 'played', abbr: 'PJ', title: 'Partidos jugados' },
+  { key: 'goalDiff', abbr: 'DG', title: 'Diferencia de goles' },
+  { key: 'points', abbr: 'PTS', title: 'Puntos', strong: true },
+  { key: 'won', abbr: 'PG', title: 'Partidos ganados' },
+  { key: 'drawn', abbr: 'PE', title: 'Partidos empatados' },
+  { key: 'lost', abbr: 'PP', title: 'Partidos perdidos' },
+  { key: 'goalsFor', abbr: 'GF', title: 'Goles a favor' },
+  { key: 'goalsAgainst', abbr: 'GC', title: 'Goles en contra' },
+  ...(showFairPlay ? [{ key: 'fairPlay' as const, abbr: 'JL', title: 'Juego limpio' }] : []),
+];
+const fmt = (key: string, v: unknown) =>
+  v === null ? '–' : key === 'goalDiff' && typeof v === 'number' && v > 0 ? `+${v}` : String(v);
+---
+
+<section class="mb-6" aria-labelledby={`g-${caption}`}>
+  {group.name && <Heading id={`g-${caption}`} class="mb-2 text-lg font-bold">{group.name}</Heading>}
+  {
+    group.standings.length === 0 ? (
+      <p class="text-ink-muted">Aún no hay información publicada.</p>
+    ) : (
+      <div class="overflow-x-auto rounded-lg border border-line" tabindex="0" role="region" aria-label={caption}>
+        <table class="w-full border-collapse text-sm tabular-nums">
+          <caption class="sr-only">{caption}</caption>
+          <thead class="bg-surface-2 text-xs text-ink-muted">
+            <tr>
+              <th scope="col" class="sticky left-0 z-10 w-8 bg-surface-2 px-2 py-2 text-center">
+                <abbr title="Posición">#</abbr>
+              </th>
+              <th scope="col" class="sticky left-8 z-10 bg-surface-2 px-2 py-2 text-left">
+                Equipo
+              </th>
+              {cols.map((c) => (
+                <th scope="col" class="min-w-10 px-2 py-2 text-center">
+                  <abbr title={c.title} class="no-underline">
+                    {c.abbr}
+                  </abbr>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {group.standings.map((r) => {
+              const team = teams.get(r.teamId);
+              return (
+                <tr class="border-t border-line">
+                  <td class="sticky left-0 z-10 w-8 bg-surface px-2 py-2.5 text-center text-ink-muted">{r.position}</td>
+                  <th
+                    scope="row"
+                    class="sticky left-8 z-10 max-w-[9.5rem] truncate bg-surface px-2 py-2.5 text-left font-medium sm:max-w-none"
+                    title={team?.name}
+                  >
+                    {team?.name ?? 'Equipo'}
+                  </th>
+                  {cols.map((c) => (
+                    <td class:list={['px-2 py-2.5 text-center', c.strong && 'font-bold']}>{fmt(c.key, r[c.key])}</td>
+                  ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    )
+  }
+</section>

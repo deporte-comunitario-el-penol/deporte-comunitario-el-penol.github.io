@@ -1,0 +1,40 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import StandingsTable from '@/components/StandingsTable.astro';
+import TournamentTabs from '@/components/TournamentTabs.astro';
+import StatusNotice from '@/components/StatusNotice.astro';
+import { getTournaments, teamsById } from '@/lib/snapshot';
+import type { Tournament } from '@/lib/domain/schema';
+
+export function getStaticPaths() {
+  return getTournaments().map((tournament) => ({ params: { torneo: tournament.slug }, props: { tournament } }));
+}
+
+interface Props {
+  tournament: Tournament;
+}
+const { tournament } = Astro.props;
+const teams = teamsById(tournament);
+const groups = tournament.groups.filter((g) => g.standings.length > 0);
+---
+
+<BaseLayout
+  title={tournament.name}
+  description={`Tabla de posiciones de ${tournament.name} (${tournament.discipline}), El Peñol.`}
+  updatedAt={tournament.updatedAt}
+>
+  <p class="text-sm font-medium text-ink-muted">{tournament.discipline}</p>
+  <h1 class="mb-3 text-2xl font-bold">{tournament.name}</h1>
+  <StatusNotice tournament={tournament} />
+  <TournamentTabs tournament={tournament} active="standings" />
+
+  <h2 class="sr-only">Posiciones</h2>
+  {
+    tournament.status !== 'empty' &&
+      (groups.length === 0 ? (
+        <p class="text-ink-muted">Aún no hay información publicada.</p>
+      ) : (
+        groups.map((group) => <StandingsTable group={group} teams={teams} headingLevel={3} />)
+      ))
+  }
+</BaseLayout>

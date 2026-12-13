@@ -1,0 +1,40 @@
+---
+/** Pestañas del torneo: solo secciones presentes, en el orden de contracts/routes.md (FR-010). */
+import type { SectionKey, Tournament } from '@/lib/domain/schema';
+import { url } from '@/lib/url';
+
+interface Props {
+  tournament: Tournament;
+  active: SectionKey;
+}
+const { tournament, active } = Astro.props;
+
+/** Secciones con página propia. Se amplía a medida que se implementan las historias. */
+const ROUTES: Partial<Record<SectionKey, { label: string; path: string }>> = {
+  standings: { label: 'Posiciones', path: '' },
+};
+const tabs = tournament.sections.flatMap((key) => {
+  const r = ROUTES[key];
+  return r ? [{ key, label: r.label, href: url(`torneos/${tournament.slug}/${r.path}`) }] : [];
+});
+---
+
+{
+  tabs.length > 1 && (
+    <nav aria-label="Secciones del torneo" class="-mx-4 mb-4 overflow-x-auto border-b border-line px-4">
+      <ul class="flex gap-1">
+        {tabs.map((t) => (
+          <li>
+            <a
+              href={t.href}
+              aria-current={t.key === active ? 'page' : undefined}
+              class="flex min-h-11 items-center whitespace-nowrap border-b-2 border-transparent px-3 font-medium text-ink-muted aria-[current=page]:border-accent aria-[current=page]:text-ink"
+            >
+              {t.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}

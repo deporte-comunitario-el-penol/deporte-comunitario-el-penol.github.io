@@ -1,0 +1,25 @@
+---
+/** Aviso cuando el torneo muestra datos anteriores (`stale`) o no tiene datos (`empty`). */
+import type { Tournament } from '@/lib/domain/schema';
+import { formatUpdatedAt } from '@/lib/format';
+
+interface Props {
+  tournament: Tournament;
+}
+const { tournament } = Astro.props;
+---
+
+{
+  tournament.status === 'stale' && (
+    <p role="status" class="mb-4 rounded-lg border border-amber-400 bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950 dark:text-amber-100">
+      No pudimos actualizar este torneo. Se muestran los datos del {formatUpdatedAt(tournament.updatedAt)}.
+    </p>
+  )
+}
+{
+  tournament.status === 'empty' && (
+    <p role="status" class="mb-4 rounded-lg border border-line bg-surface-2 p-3 text-sm">
+      Aún no hay información publicada para este torneo.
+    </p>
+  )
+}

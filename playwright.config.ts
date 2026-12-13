@@ -21,7 +21,7 @@ export default defineConfig({
   ],
   webServer: {
     // Build con el snapshot de fixture (sin red ni token) y servidor de previsualización.
-    command: `npm run build:fixture && npx astro preview --port ${PORT}`,
+    command: `npm run build:fixture && npx astro preview --port ${PORT} --ignore-lock`,
     url: BASE,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

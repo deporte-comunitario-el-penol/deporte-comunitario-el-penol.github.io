@@ -9,6 +9,7 @@ import { classifyByNames, type SourceKind } from '../notion/classify';
 import { matchesFilters } from '../notion/filters';
 import { ALIASES, asNumber, asStrings, asText, findProp, type Props } from '../notion/mapping';
 import { SlugRegistry } from '../slug';
+import { buildStandings } from './standings';
 import {
   SectionKeySchema,
   type Card,
@@ -61,7 +62,7 @@ export interface BuildSteps {
 }
 
 export const defaultSteps: BuildSteps = {
-  standings: () => [],
+  standings: buildStandings,
   matches: () => [],
   players: () => ({ players: [], scorers: [], goalkeepers: [] }),
   cards: () => [],
