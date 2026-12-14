@@ -1,6 +1,8 @@
 name: Desplegar
 
 on:
+  # GitHub ejecuta el cron a nombre de quien modificó este archivo por última vez: ese commit
+  # debe tener un correo asociado a una cuenta de GitHub, o el cron nunca se dispara.
   schedule:
     - cron: '*/30 * * * *'
   workflow_dispatch:
