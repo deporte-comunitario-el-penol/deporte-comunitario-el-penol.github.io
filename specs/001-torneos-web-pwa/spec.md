@@ -17,6 +17,7 @@
   gente sepa en qué ronda está el torneo (FR-011).
 
 ## User Scenarios & Testing *(mandatory)*
+- Q: ¿La lista de torneos va en una página aparte? → A: No; va en la portada junto con lo demás, en una sección "Torneos" debajo de la programación de hoy. `/torneos/` redirige a `/#torneos` para no romper enlaces compartidos.
 
 ### User Story 1 - Consultar la tabla de posiciones de un torneo (Priority: P1)
 
@@ -237,7 +238,8 @@ del torneo.
   Colombia) agrupada por disciplina y torneo, con hora, equipos y marcador si ya se jugó.
 - **FR-008**: Si no hay partidos hoy, la portada DEBE mostrar los próximos partidos
   programados (máximo 10) y un mensaje que lo indique.
-- **FR-009**: La portada DEBE dar acceso a la lista de torneos agrupados por disciplina y DEBE
+- **FR-009**: La portada DEBE incluir la lista de torneos agrupados por disciplina (sección
+  "Torneos", debajo de la programación de hoy; la ruta `/torneos/` redirige a ella) y DEBE
   mostrar las secciones de contenido libre de la portada de Notion (Noticias, Patrocina y
   cualquier otra que se agregue), con su contenido y en el orden de Notion.
 

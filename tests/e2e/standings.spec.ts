@@ -1,9 +1,25 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('US1: tabla de posiciones', () => {
-  test('desde /torneos/ se llega a un torneo en ≤ 2 toques y se ve una tabla por grupo', async ({ page }) => {
+  test('la dirección vieja /torneos/ lleva a la lista de torneos de la portada', async ({ page }) => {
     await page.goto('torneos/');
-    await page.getByRole('link', { name: /Torneo Veredal/ }).click(); // 1 toque
+    await expect(page).toHaveURL(/\/#torneos$/);
+    await expect(page.locator('#torneos').getByRole('link', { name: /Torneo Veredal/ })).toBeVisible();
+  });
+
+  test('el menú "Torneos" lleva a la sección de la portada', async ({ page }) => {
+    await page.goto('torneos/torneo-veredal/');
+    await page.getByRole('link', { name: 'Torneos', exact: true }).filter({ visible: true }).first().click();
+    await expect(page).toHaveURL(/\/#torneos$/);
+    await expect(page.locator('#torneos')).toBeInViewport();
+  });
+
+  test('desde la portada se llega a un torneo en 1 toque y se ve una tabla por grupo', async ({ page }) => {
+    await page.goto('./');
+    const list = page.locator('#torneos');
+    await expect(list.getByRole('heading', { level: 2, name: 'Torneos' })).toBeVisible();
+    await expect(list.getByRole('heading', { level: 3, name: 'Fútbol', exact: true })).toBeVisible();
+    await list.getByRole('link', { name: /Torneo Veredal/ }).click(); // 1 toque
     await expect(page).toHaveURL(/\/torneos\/torneo-veredal\/$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Torneo Veredal');
 
