@@ -80,7 +80,8 @@ describe('toMatch', () => {
   });
 
   it('snapshots anteriores sin cancha siguen siendo válidos', () => {
-    const { venue: _venue, ...old } = toMatch(row(), ctx);
+    const old: Partial<ReturnType<typeof toMatch>> = toMatch(row(), ctx);
+    delete old.venue;
     expect(MatchSchema.parse(old).venue).toBeNull();
   });
 
