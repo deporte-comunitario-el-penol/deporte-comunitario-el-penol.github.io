@@ -34,7 +34,7 @@ planear o implementar cualquier cosa.
 
 - **Sitio estático** (Astro + TypeScript strict + Tailwind), publicado en GitHub Pages.
 - **Datos en tiempo de build, en dos pasos** (`scripts/fetch-data.ts`, corre antes de `astro build`
-  en un GitHub Action cada 30 min y manual):
+  en un GitHub Action lanzado cada 30 min por cron-job.org vía `workflow_dispatch`, y manual):
   1. *Descubrimiento* con el endpoint del sitio publicado (`coconut-taste-bfe.notion.site/api/v3`,
      sin token): portada → disciplinas → torneos → ids de las bases de origen y orden de las vistas.
   2. *Valores* con la API oficial (`@notionhq/client`, secreto `NOTION_TOKEN`), porque solo ella

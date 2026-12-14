@@ -1,10 +1,8 @@
 name: Desplegar
 
 on:
-  # GitHub ejecuta el cron a nombre de quien modificó este archivo por última vez: ese commit
-  # debe tener un correo asociado a una cuenta de GitHub, o el cron nunca se dispara.
-  schedule:
-    - cron: '*/30 * * * *'
+  # Cada 30 min lo dispara un servicio externo (cron-job.org) vía la API (workflow_dispatch):
+  # el cron propio de GitHub se saltaba la mayoría de las ejecuciones (research D9).
   workflow_dispatch:
   push:
     branches: [main]
@@ -99,15 +97,3 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
-
-  # GitHub desactiva los workflows programados tras 60 días sin actividad en el repo.
-  # Volver a habilitarlo vía API reinicia ese contador (research D9).
-  keepalive:
-    if: github.event_name == 'schedule'
-    runs-on: ubuntu-latest
-    permissions:
-      actions: write
-    steps:
-      - run: gh workflow enable deploy.yml --repo "$GITHUB_REPOSITORY"
-        env:
-          GH_TOKEN: ${{ github.token }}

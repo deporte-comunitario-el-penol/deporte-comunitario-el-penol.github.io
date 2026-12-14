@@ -173,8 +173,12 @@ un token real y se validan en la primera tarea de implementación.
 
 ### D9. Hosting y CI/CD: GitHub Pages + GitHub Actions
 
-- **Decision**: workflow `deploy.yml` con disparadores `schedule` (cada 30 min),
-  `workflow_dispatch` (actualización manual) y `push` a `main`. Pasos: instalar → typecheck/lint/test
+- **Decision**: workflow `deploy.yml` con disparadores `workflow_dispatch` y `push` a `main`. La
+  actualización cada 30 min la lanza un servicio externo gratuito (cron-job.org) llamando a
+  `POST /repos/{repo}/actions/workflows/deploy.yml/dispatches` con un token *fine-grained* de
+  permiso mínimo (*Actions: read and write* sobre este repo), guardado solo en ese servicio.
+  *Actualización 2026-12-14*: el `schedule` de GitHub se descartó porque, aun con el autor del
+  commit asociado a una cuenta (requisito para que se dispare), ejecutaba muy pocas de las corridas. Pasos: instalar → typecheck/lint/test
   → `fetch-data` → `astro build` → desplegar con `actions/deploy-pages`. Si `fetch-data` falla, el
   job falla y GitHub Pages conserva el despliegue anterior.
 - **Rationale**: gratis con repo público; el token vive como secreto `NOTION_TOKEN`.
