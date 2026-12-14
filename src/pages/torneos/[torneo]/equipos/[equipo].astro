@@ -4,6 +4,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import MatchList from '@/components/MatchList.astro';
 import StatList from '@/components/StatList.astro';
 import CardBadge from '@/components/CardBadge.astro';
+import CardRow from '@/components/CardRow.astro';
 import { getTournaments, teamsById } from '@/lib/snapshot';
 import { teamView, type TeamView } from '@/lib/domain/team-view';
 import { formatKickoff } from '@/lib/format';
@@ -153,23 +154,16 @@ const scorerItems = scorers.map((p) => ({ id: p.id, name: p.name, team: null, va
             {cards.map((c) => {
               const m = c.matchId ? matches.get(c.matchId) : undefined;
               return (
-                <li class="flex min-h-12 flex-wrap items-center gap-2 px-3 py-2">
-                  <CardBadge type={c.type} />
-                  <span class="font-medium">
-                    {(c.playerId && players.get(c.playerId)?.name) || 'Jugador sin registrar'}
-                  </span>
-                  {m && (
-                    <span class="text-sm text-ink-muted">
-                      vs {name(m.homeTeamId === team.id ? m.awayTeamId : m.homeTeamId)} ·{' '}
-                      {formatKickoff(m.kickoff)}
-                    </span>
-                  )}
-                  {c.note && (
-                    <span class="basis-full text-sm" data-card-note>
-                      <span class="font-semibold">Nota:</span> {c.note}
-                    </span>
-                  )}
-                </li>
+                <CardRow
+                  class="min-h-12 px-3 py-2"
+                  card={c}
+                  player={(c.playerId && players.get(c.playerId)?.name) || 'Jugador sin registrar'}
+                  detail={
+                    m
+                      ? `vs ${name(m.homeTeamId === team.id ? m.awayTeamId : m.homeTeamId)} · ${formatKickoff(m.kickoff)}`
+                      : null
+                  }
+                />
               );
             })}
           </ul>

@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import TournamentHeader from '@/components/TournamentHeader.astro';
 import CardBadge from '@/components/CardBadge.astro';
+import CardRow from '@/components/CardRow.astro';
 import { getTournaments, teamsById } from '@/lib/snapshot';
 import { formatKickoff } from '@/lib/format';
 import type { Card, Tournament } from '@/lib/domain/schema';
@@ -36,11 +37,14 @@ const totals = tournament.teams
       a.name.localeCompare(b.name, 'es'),
   );
 
-// Tarjetas por partido, en el orden del snapshot (más reciente primero)
+// Tarjetas por partido, en el orden del snapshot (más reciente primero). Las que no tienen partido
+// van en un solo grupo: sin título si ninguna tiene partido, "Otras tarjetas" si hay de ambos tipos.
+const NO_MATCH = 'sin-partido';
 function groupByMatch(cards: Card[]) {
-  const byMatch: Array<{ key: string; title: string; when: string | null; cards: Card[] }> = [];
+  const byMatch: Array<{ key: string; title: string | null; when: string | null; cards: Card[] }> =
+    [];
   for (const c of cards) {
-    const key = c.matchId ?? 'sin-partido';
+    const key = c.matchId ?? NO_MATCH;
     let g = byMatch.find((x) => x.key === key);
     if (!g) {
       const m = c.matchId ? matches.get(c.matchId) : undefined;
@@ -51,11 +55,13 @@ function groupByMatch(cards: Card[]) {
             when: formatKickoff(m.kickoff),
             cards: [],
           }
-        : { key, title: 'Sin partido asociado', when: null, cards: [] };
+        : { key, title: null, when: null, cards: [] };
       byMatch.push(g);
     }
     g.cards.push(c);
   }
+  const rest = byMatch.find((g) => g.key === NO_MATCH);
+  if (rest && byMatch.length > 1) rest.title = 'Otras tarjetas';
   return byMatch;
 }
 
@@ -100,28 +106,21 @@ const H4 = stages.length > 1 ? 'h4' : 'h3';
         </section>
       )}
       <section>
-        <H class="mb-3 text-xl font-bold">Por partido</H>
+        <H class="mb-3 text-xl font-bold">
+          {byMatch.some((g) => g.key !== NO_MATCH) ? 'Por partido' : 'Todas las tarjetas'}
+        </H>
         {byMatch.length === 0 && <p class="text-ink-muted">Aún no hay información publicada.</p>}
         {byMatch.map((g) => (
           <article class="mb-4 rounded-lg border border-line p-3">
-            <H4 class="font-semibold">{g.title}</H4>
+            {g.title && <H4 class="font-semibold">{g.title}</H4>}
             {g.when && <p class="mb-2 text-sm text-ink-muted">{g.when}</p>}
             <ul class="space-y-1.5">
               {g.cards.map((c) => (
-                <li class="flex flex-wrap items-center gap-2">
-                  <CardBadge type={c.type} />
-                  <span class="font-medium">
-                    {(c.playerId && players.get(c.playerId)?.name) || 'Jugador sin registrar'}
-                  </span>
-                  {teamName(c.teamId) && (
-                    <span class="text-sm text-ink-muted">{teamName(c.teamId)}</span>
-                  )}
-                  {c.note && (
-                    <span class="basis-full text-sm" data-card-note>
-                      <span class="font-semibold">Nota:</span> {c.note}
-                    </span>
-                  )}
-                </li>
+                <CardRow
+                  card={c}
+                  player={(c.playerId && players.get(c.playerId)?.name) || 'Jugador sin registrar'}
+                  detail={teamName(c.teamId)}
+                />
               ))}
             </ul>
           </article>

@@ -687,7 +687,8 @@
       "info": null,
       "sections": [
         "standings",
-        "schedule"
+        "schedule",
+        "cards"
       ],
       "groups": [
         {
@@ -864,7 +865,26 @@
       "scorers": [],
       "goalkeepers": [],
       "players": [],
-      "cards": []
+      "cards": [
+        {
+          "id": "g-c1",
+          "type": "red",
+          "playerId": null,
+          "teamId": "g1",
+          "matchId": null,
+          "stage": null,
+          "note": "1 FECHA DE EXPULSION"
+        },
+        {
+          "id": "g-c2",
+          "type": "yellow",
+          "playerId": null,
+          "teamId": "g2",
+          "matchId": null,
+          "stage": null,
+          "note": null
+        }
+      ]
     }
   ]
 }

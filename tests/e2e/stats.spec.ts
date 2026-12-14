@@ -38,10 +38,24 @@ test.describe('US4: estadísticas individuales', () => {
     await expect(page.locator('[data-card-note]')).toHaveText('Nota: 6 FECHAS DE EXPULSION');
   });
 
+  test('sin partidos asociados: una sola lista, sin "Sin partido asociado", nota en la misma fila', async ({
+    page,
+  }) => {
+    await page.goto('torneos/torneo-gremios/tarjetas/');
+    await expect(page.getByRole('heading', { name: 'Todas las tarjetas' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Por partido' })).toHaveCount(0);
+    await expect(page.getByText('Sin partido asociado')).toHaveCount(0);
+    const note = page.locator('[data-card-note]');
+    await expect(note).toHaveText('Nota: 1 FECHA DE EXPULSION');
+    const row = page.locator('li', { has: note });
+    const [n, badge] = [await note.boundingBox(), await row.getByText('Roja').boundingBox()];
+    expect(Math.abs(n!.y + n!.height / 2 - (badge!.y + badge!.height / 2))).toBeLessThan(6);
+  });
+
   test('las pestañas solo muestran secciones con datos', async ({ page }) => {
     await page.goto('torneos/torneo-gremios/');
     const tabs = page.getByRole('navigation', { name: 'Secciones del torneo' }).getByRole('link');
-    await expect(tabs).toHaveText(['Posiciones', 'Programación']);
+    await expect(tabs).toHaveText(['Posiciones', 'Programación', 'Tarjetas']);
     const res = await page.goto('torneos/torneo-gremios/goleadores/');
     expect(res?.status()).toBe(404);
   });

@@ -1,0 +1,35 @@
+---
+/**
+ * Fila de una tarjeta: color, jugador, detalle (equipo o rival) y la nota del administrador en la
+ * misma fila. En celular la nota queda a la derecha; en pantallas anchas, justo después del nombre.
+ */
+import CardBadge from './CardBadge.astro';
+import type { Card } from '@/lib/domain/schema';
+
+interface Props {
+  card: Card;
+  player: string;
+  detail?: string | null;
+  class?: string;
+}
+const { card, player, detail, class: extra } = Astro.props;
+---
+
+<li class:list={['flex items-center gap-2', extra]}>
+  <span class="shrink-0">
+    <CardBadge type={card.type} />
+  </span>
+  <span class="min-w-0 flex-1 sm:flex-none">
+    <span class="font-medium">{player}</span>
+    {detail && <span class="ml-1 text-sm text-ink-muted">{detail}</span>}
+  </span>
+  {card.note && (
+    <span
+      class="max-w-[45%] shrink-0 rounded bg-surface-2 px-2 py-0.5 text-right text-xs font-semibold sm:max-w-none"
+      data-card-note
+    >
+      <span class="sr-only">Nota: </span>
+      {card.note}
+    </span>
+  )}
+</li>
