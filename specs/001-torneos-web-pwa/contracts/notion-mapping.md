@@ -40,6 +40,7 @@ sobrantes. La lista de alias se completa en el spike con los 11 torneos (researc
 | Match.walkover | Programación | `Por W Equipo 1`, `Por W Equipo 2` | checkbox |
 | Match.kickoff | Programación | `Date`, `Fecha` | date |
 | Match.phase | Programación | `Fase del torneo`, `Fase` | select |
+| Match.venue | Programación | `Cancha`, `Escenario`, `Lugar`, `Sede` (opcional; varios valores se unen con ", ") | select/multi_select/texto |
 | (orden de posiciones extra) | Equipos | cualquier propiedad usada en el orden de la vista (p. ej. `Puntos de bonificación`, `Punto invisible `) | number/formula |
 | Player.name | Jugadores | `Nombre` (title) | title |
 | Player.teamId | Jugadores | `Equipo` | relation (1) |

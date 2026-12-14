@@ -17,6 +17,7 @@
   gente sepa en qué ronda está el torneo (FR-011).
 
 ## User Scenarios & Testing *(mandatory)*
+- Q: ¿Se muestra la cancha de cada partido? → A: Sí, cuando la Programación del torneo tiene la propiedad `Cancha` con valor (hoy Fútbol 7 y Torneo Femenino); se muestra en la tarjeta del partido, en la portada, la programación y la ficha de equipo.
 
 ### User Story 1 - Consultar la tabla de posiciones de un torneo (Priority: P1)
 

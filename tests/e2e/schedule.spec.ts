@@ -20,7 +20,9 @@ test.describe('US3: programación y resultados', () => {
     await expect(page).toHaveURL(/\?equipo=la-meseta$/);
     await expect(cards).toHaveCount(3);
     for (const card of await cards.all()) await expect(card).toContainText('La Meseta');
-    await expect(page.getByRole('status').filter({ hasText: 'partidos de La Meseta' })).toBeVisible();
+    await expect(
+      page.getByRole('status').filter({ hasText: 'partidos de La Meseta' }),
+    ).toBeVisible();
     await page.getByLabel('Filtrar por equipo').selectOption('');
     await expect(cards).toHaveCount(8);
   });
@@ -33,5 +35,17 @@ test.describe('US3: programación y resultados', () => {
     for (const card of await cards.all()) await expect(card).toContainText('Chiquinquirá');
     // Grupos sin partidos visibles quedan ocultos
     await expect(page.getByRole('heading', { name: 'Fecha por confirmar' })).toBeHidden();
+  });
+
+  test('la cancha aparece en la tarjeta solo cuando Notion la tiene', async ({ page }) => {
+    await page.goto('torneos/torneo-gremios/programacion/');
+    const venues = page.locator('main article [data-venue]');
+    await expect(venues).toHaveCount(4);
+    expect(new Set(await venues.allTextContents())).toEqual(
+      new Set(['Cancha 1', 'Cancha 2', 'Cancha 3']),
+    );
+    await page.goto('torneos/torneo-veredal/programacion/');
+    await expect(page.locator('main article').first()).toBeVisible();
+    await expect(page.locator('main article [data-venue]')).toHaveCount(0);
   });
 });

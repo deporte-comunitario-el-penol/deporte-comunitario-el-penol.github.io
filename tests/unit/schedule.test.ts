@@ -7,6 +7,7 @@ const m = (id: string, date: string | null, time: string | null, played: boolean
   homeTeamId: 'a',
   awayTeamId: 'b',
   kickoff: date ? { date, time } : null,
+  venue: null,
   phase,
   status: played ? 'played' : 'scheduled',
   homeGoals: played ? 1 : null,

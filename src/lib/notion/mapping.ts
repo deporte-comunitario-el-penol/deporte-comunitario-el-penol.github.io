@@ -42,6 +42,7 @@ export const ALIASES = {
   awayWalkover: ['Por W Equipo 2'],
   kickoff: ['Date', 'Fecha'],
   phase: ['Fase del torneo', 'Fase'],
+  venue: ['Cancha', 'Escenario', 'Lugar', 'Sede'],
   playerName: ['Nombre'],
   playerTeam: ['Equipo'],
   goals: ['Goles'],

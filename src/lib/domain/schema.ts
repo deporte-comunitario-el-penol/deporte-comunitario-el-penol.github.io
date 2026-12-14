@@ -133,6 +133,8 @@ export const MatchSchema = z
     awayTeamId: z.string().nullable(),
     kickoff: z.object({ date: isoDate, time: hhmm.nullable() }).nullable(),
     phase: z.string().nullable(),
+    /** Cancha o escenario (`Cancha`); opcional en Notion. Default para snapshots anteriores. */
+    venue: z.string().nullable().default(null),
     status: z.enum(['scheduled', 'played']),
     homeGoals: nonNegInt.nullable(),
     awayGoals: nonNegInt.nullable(),

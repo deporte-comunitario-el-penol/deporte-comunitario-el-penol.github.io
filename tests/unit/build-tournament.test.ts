@@ -90,6 +90,7 @@ describe('referencias y pasos de extensión', () => {
             awayTeamId: ctx.teamRef('no-existe', 'Partido m1'),
             kickoff: null,
             phase: null,
+            venue: null,
             status: 'scheduled',
             homeGoals: null,
             awayGoals: null,

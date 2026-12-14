@@ -22,6 +22,7 @@ export function toMatch(row: OfficialRow, ctx: Pick<BuildContext, 'teamRef'>): M
     awayTeamId: ctx.teamRef(asRelationIds(findProp(p, ALIASES.awayTeam))[0], where),
     kickoff: asKickoff(findProp(p, ALIASES.kickoff)),
     phase: asStrings(findProp(p, ALIASES.phase))[0] ?? null,
+    venue: asStrings(findProp(p, ALIASES.venue)).join(', ') || null,
     status: played ? 'played' : 'scheduled',
     homeGoals: played ? (goals(asNumber(findProp(p, ALIASES.homeGoals))) ?? 0) : null,
     awayGoals: played ? (goals(asNumber(findProp(p, ALIASES.awayGoals))) ?? 0) : null,

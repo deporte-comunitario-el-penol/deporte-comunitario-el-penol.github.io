@@ -1,5 +1,5 @@
 ---
-/** Tarjeta de partido: hora, equipos ("Por definir"), marcador si se jugó, "Por W" y fase. */
+/** Tarjeta de partido: hora, equipos ("Por definir"), marcador si se jugó, "Por W", fase y cancha. */
 import type { Match, Team } from '@/lib/domain/schema';
 import { formatKickoff, formatTime } from '@/lib/format';
 import { teamUrl } from '@/lib/url';
@@ -32,8 +32,18 @@ const teamSlugs = [match.homeTeamId, match.awayTeamId]
   .filter(Boolean)
   .join(' ');
 const sides = [
-  { team: name(match.homeTeamId), href: href(match.homeTeamId), goals: match.homeGoals, w: match.walkover === 'home' },
-  { team: name(match.awayTeamId), href: href(match.awayTeamId), goals: match.awayGoals, w: match.walkover === 'away' },
+  {
+    team: name(match.homeTeamId),
+    href: href(match.homeTeamId),
+    goals: match.homeGoals,
+    w: match.walkover === 'home',
+  },
+  {
+    team: name(match.awayTeamId),
+    href: href(match.awayTeamId),
+    goals: match.awayGoals,
+    w: match.walkover === 'away',
+  },
 ];
 ---
 
@@ -48,30 +58,49 @@ const sides = [
 >
   <header class="mb-2 flex items-baseline justify-between gap-2 text-sm">
     <span class="font-semibold">{when}</span>
-    <span class="truncate text-ink-muted">{[context, match.phase].filter(Boolean).join(' · ')}</span>
+    <span class="truncate text-ink-muted">
+      {[context, match.phase].filter(Boolean).join(' · ')}
+    </span>
   </header>
   <ul class="space-y-1">
-    {
-      sides.map((s) => (
-        <li class="flex items-center justify-between gap-2">
-          <span class="min-w-0 truncate" title={s.team}>
-            {s.href ? (
-              <a href={s.href} class="hover:text-accent hover:underline">
-                {s.team}
-              </a>
-            ) : (
-              s.team
-            )}
-            {s.w && (
-              <abbr title="Ganó por W (no presentación del rival)" class="ml-1 rounded bg-surface-2 px-1 text-xs font-bold no-underline">
-                Por W
-              </abbr>
-            )}
-          </span>
-          {played && <span class="text-lg font-bold tabular-nums">{s.goals ?? '–'}</span>}
-        </li>
-      ))
-    }
+    {sides.map((s) => (
+      <li class="flex items-center justify-between gap-2">
+        <span class="min-w-0 truncate" title={s.team}>
+          {s.href ? (
+            <a href={s.href} class="hover:text-accent hover:underline">
+              {s.team}
+            </a>
+          ) : (
+            s.team
+          )}
+          {s.w && (
+            <abbr
+              title="Ganó por W (no presentación del rival)"
+              class="ml-1 rounded bg-surface-2 px-1 text-xs font-bold no-underline"
+            >
+              Por W
+            </abbr>
+          )}
+        </span>
+        {played && <span class="text-lg font-bold tabular-nums">{s.goals ?? '–'}</span>}
+      </li>
+    ))}
   </ul>
+  {match.venue && (
+    <p class="mt-2 flex items-center gap-1 text-sm text-ink-muted" data-venue>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        class="size-4 shrink-0"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21Z" />
+        <circle cx="12" cy="9.5" r="2.5" />
+      </svg>
+      <span class="truncate">{match.venue}</span>
+    </p>
+  )}
   {played && <p class="sr-only">Partido jugado</p>}
 </article>

@@ -80,6 +80,7 @@ torneo no se divide. La UI agrupa por etapa solo si hay dos o más (research D4)
 | homeTeamId / awayTeamId | string \| null | relación `Equipo 1` / `Equipo 2`; `null` si falta (se muestra "Por definir") |
 | kickoff | `{ date: "YYYY-MM-DD", time: "HH:mm" \| null } \| null` | en hora de Bogotá; `time = null` → "Hora por confirmar"; `kickoff = null` → "Fecha por confirmar" |
 | phase | string \| null | `Fase del torneo` |
+| venue | string \| null | `Cancha` (opcional); se muestra en la tarjeta del partido si tiene valor |
 | status | `"scheduled" \| "played"` | `played` si `Jugado` está marcado |
 | homeGoals / awayGoals | int \| null | solo con `status = played` |
 | walkover | `"home" \| "away" \| null` | `Por W Equipo 1/2` |
