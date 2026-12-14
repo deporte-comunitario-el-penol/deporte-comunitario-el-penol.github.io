@@ -253,10 +253,10 @@ actualización y verlos en la portada en el mismo orden; quitarlos y ver que des
 
 **Purpose**: Avisos a administradores, rendimiento, accesibilidad, seguridad y documentación
 
-- [ ] T066 Añadir a .github/workflows/deploy.yml un paso que lea data-report.json y cree o actualice con `gh` el issue "⚠️ Problemas de datos en Notion" con el detalle por torneo, y lo cierre cuando no haya errores (research D10)
+- [X] T066 Añadir a .github/workflows/deploy.yml un paso que lea data-report.json y cree o actualice con `gh` el issue "⚠️ Problemas de datos en Notion" con el detalle por torneo, y lo cierre cuando no haya errores (research D10)
 - [X] T067 [P] Añadir una prueba e2e en tests/e2e/a11y.spec.ts que recorra **todas** las rutas generadas con el fixture (portada, torneos, cada sección, ficha de equipo, instalar, 404) y verifique accesibilidad con @axe-core/playwright y ausencia de scroll horizontal a 360 px y 1280 px (SC-005, SC-007)
 - [X] T068 [P] Medir con Lighthouse móvil la portada y una página de torneo, y ajustar hasta Performance ≥ 90, Accessibility ≥ 90 y JS de cliente ≤ 100 KB comprimido por página; registrar los resultados en specs/001-torneos-web-pwa/quickstart.md
-- [ ] T069 [P] Verificar que el token no aparece en dist/, public/data/snapshot.json ni en los logs del workflow; añadir el chequeo como paso de deploy.yml con grep sobre dist/ (constitución II)
+- [X] T069 [P] Verificar que el token no aparece en dist/, public/data/snapshot.json ni en los logs del workflow; añadir el chequeo como paso de deploy.yml con grep sobre dist/ (constitución II)
 - [X] T070 [P] Actualizar CLAUDE.md con los comandos reales (dev, dev:fixture, fetch-data, check, test, una sola prueba con `npx vitest run tests/unit/<archivo>`, test:e2e) y escribir README.md con la descripción y la operación para administradores
 - [X] T071 [P] Añadir al reporte de datos (data-report.json) y al issue de avisos los bloques no soportados y los cambios de altas/bajas detectados frente al snapshot anterior (torneos agregados o quitados), en scripts/fetch-data.ts (FR-024, FR-026)
 - [X] T072 Ejecutar la validación completa de specs/001-torneos-web-pwa/quickstart.md (escenarios 1–7) contra el sitio publicado y documentar los resultados

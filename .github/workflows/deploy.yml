@@ -18,11 +18,14 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: write
     env:
       SITE: https://${{ github.repository_owner }}.github.io
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -32,19 +35,53 @@ jobs:
       - name: Pruebas unitarias
         run: npm test
       - name: Leer Notion
+        id: fetch
         run: npm run fetch-data
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
       - name: Build
         run: npm run build
-      - uses: actions/upload-artifact@v4
+      # Constitución II: el token nunca debe quedar en el sitio publicado.
+      - name: Verificar que el token no está en el sitio
+        run: |
+          if [ -n "$NOTION_TOKEN" ] && grep -rqF -- "$NOTION_TOKEN" dist; then
+            echo "::error::El token de Notion aparece en dist/; no se publica"; exit 1
+          fi
+          if grep -rqE '(ntn|secret)_[A-Za-z0-9]{40,}' dist; then
+            echo "::error::Hay algo con forma de token de Notion en dist/; no se publica"; exit 1
+          fi
+          echo "Sin rastros del token en dist/"
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+      # Research D10: issue de avisos para los administradores; se cierra solo cuando todo está bien.
+      - name: Issue de problemas de datos
+        if: always() && steps.fetch.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: '⚠️ Problemas de datos en Notion'
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          FETCH: ${{ steps.fetch.outcome }}
+        run: |
+          if [ "$FETCH" = "failure" ] && [ ! -s data-report.md ]; then
+            printf 'No se pudo leer Notion y **no se publicó** una versión nueva; el sitio sigue con los últimos datos.\n\nEjecución: %s\n' "$RUN_URL" > data-report.md
+          fi
+          number=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number,title \
+            --jq 'map(select(.title == env.TITLE))[0].number // empty')
+          if [ -s data-report.md ]; then
+            if [ -n "$number" ]; then gh issue edit "$number" --body-file data-report.md
+            else gh issue create --title "$TITLE" --body-file data-report.md; fi
+          elif [ -n "$number" ]; then
+            gh issue close "$number" --comment "Resuelto: la publicación $RUN_URL no encontró problemas."
+          fi
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: data-report
           path: data-report.json
           if-no-files-found: ignore
           retention-days: 7
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
@@ -59,7 +96,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
   # GitHub desactiva los workflows programados tras 60 días sin actividad en el repo.
   # Volver a habilitarlo vía API reinicia ese contador (research D9).

@@ -70,7 +70,7 @@ Sitio: https://deporte-comunitario-el-penol.github.io/ — 11 torneos, 193 pági
 | 1 | ✅ Tablas por grupo y etapa como en Notion. Sin scroll horizontal de página en las 193 páginas a 360 px y 1280 px |
 | 2 | ✅ Programación de hoy por disciplina y hora; sin partidos hoy → próximos (también cubierto por e2e con reloj fijo) |
 | 3 | ⚠️ Cada publicación tarda entre 1,5 y 7 min (lectura de Notion + build + despliegue), así que *Run workflow* cumple SC-004 la mayoría de las veces. Pendiente: en las primeras 7 h del repo GitHub no ejecutó ninguna corrida programada (cron); hay que confirmar que empiece a correr |
-| 4 | ✅ Con fixtures (`npm test`): el torneo inválido queda `stale` y los demás se publican. El issue de avisos queda pendiente de habilitar en el workflow |
+| 4 | ✅ Con fixtures (`npm test`): el torneo inválido queda `stale` y los demás se publican. Los errores y avisos abren o actualizan el issue "⚠️ Problemas de datos en Notion", que se cierra solo cuando ya no hay problemas |
 | 5 | ⏳ Manual en un teléfono real (no automatizable aquí). El service worker y el aviso "Sin conexión" se prueban en `tests/e2e/pwa.spec.ts` |
 | 6 | ✅ Lighthouse móvil: portada Performance 100 · Accessibility 100 (FCP/LCP 0,9 s); torneo Campo Pueblo Performance 93 · Accessibility 100 (LCP 0,9 s). JS de cliente ≈ 2 KB comprimido por página. Una primera medición en frío dio 63 en la portada por un TTFB de 4,3 s de GitHub Pages (caché del CDN vacía), no por la página |
 | 7 | ✅ El token no aparece en ninguno de los 201 recursos de texto del sitio publicado (HTML, JS, JSON, manifest, SW) ni en el log del último despliegue |
