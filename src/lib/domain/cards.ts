@@ -1,5 +1,6 @@
 /**
- * Tarjetas (US4; data-model.md `Card`). NUNCA se leen `Pagada` ni `Nota` (FR-023).
+ * Tarjetas (US4; data-model.md `Card`). Se muestra la `Nota` (p. ej. fechas de sanción);
+ * `Pagada` NUNCA se lee (FR-023).
  * En bases compartidas solo entran tarjetas de equipos, jugadores o partidos del torneo.
  */
 import type { OfficialRow } from '../notion/official';
@@ -27,13 +28,16 @@ export function buildCards(ctx: BuildContext, draft: Draft): Card[] {
         ctx.warn(`Tarjetas "${v.title}": base no disponible`);
         return [];
       }
-      return src.rows.filter((r) => matchesFilters(r, v.filters) && !stageOf.has(r.id) && !!stageOf.set(r.id, v.stage));
+      return src.rows.filter(
+        (r) => matchesFilters(r, v.filters) && !stageOf.has(r.id) && !!stageOf.set(r.id, v.stage),
+      );
     });
   } else {
     rows = ctx.source('cards')?.rows ?? [];
   }
 
-  const index = <T extends { id: string }>(xs: T[]) => new Map(xs.map((x) => [normalizeId(x.id), x]));
+  const index = <T extends { id: string }>(xs: T[]) =>
+    new Map(xs.map((x) => [normalizeId(x.id), x]));
   const teams = index(ctx.teams);
   const players = index(draft.players);
   const matches = index(draft.matches);
@@ -48,7 +52,9 @@ export function buildCards(ctx: BuildContext, draft: Draft): Card[] {
     const playerKey = first(r, ALIASES.cardPlayer);
     const matchKey = first(r, ALIASES.cardMatch);
     const player = playerKey ? players.get(playerKey) : undefined;
-    const team = (teamKey && teams.get(teamKey)) || (player?.teamId ? teams.get(normalizeId(player.teamId)) : undefined);
+    const team =
+      (teamKey && teams.get(teamKey)) ||
+      (player?.teamId ? teams.get(normalizeId(player.teamId)) : undefined);
     const match = matchKey ? matches.get(matchKey) : undefined;
     if (!team && !player && !match) continue; // de otro torneo (base compartida) o sin datos
 
@@ -60,7 +66,17 @@ export function buildCards(ctx: BuildContext, draft: Draft): Card[] {
     }
     if (playerKey && !player) ctx.warn('Tarjeta: referencia a un jugador que no está en el torneo');
     if (matchKey && !match) ctx.warn('Tarjeta: referencia a un partido que no está en el torneo');
-    cards.push({ id: r.id, type, playerId: player?.id ?? null, teamId: team?.id ?? null, matchId: match?.id ?? null, stage: stageOf.get(r.id) ?? null });
+    cards.push({
+      id: r.id,
+      type,
+      playerId: player?.id ?? null,
+      teamId: team?.id ?? null,
+      matchId: match?.id ?? null,
+      note:
+        asStrings(findProp(r.properties, ALIASES.cardNote)).join(' ').replace(/\s+/g, ' ').trim() ||
+        null,
+      stage: stageOf.get(r.id) ?? null,
+    });
   }
 
   // Más reciente primero; sin partido (o sin fecha) al final.

@@ -98,7 +98,7 @@ de la programación como "Fecha por confirmar".
 ### Card
 
 `id`, `type` (`"yellow" | "blue" | "red"`, desde el select `Tarjeta` con alias de texto),
-`playerId`, `teamId`, `matchId` (string | null). **No** incluye `Pagada` (FR-023). Orden por fecha
+`playerId`, `teamId`, `matchId`, `note` (string | null; `note` = `Nota`, p. ej. fechas de sanción). **No** incluye `Pagada` (FR-023). Orden por fecha
 del partido ↓.
 
 ### HomeContent

@@ -70,12 +70,12 @@ describe('tarjetas', () => {
     expect(cardType('Verde')).toBeNull();
   });
 
-  it('datos reales: todas las tarjetas, sin Pagada ni Nota en el resultado', () => {
+  it('datos reales: todas las tarjetas, con la Nota y sin Pagada en el resultado', () => {
     const { tournament } = build();
     expect(tournament.cards.length).toBe(tarjetas.rows.length);
     const json = JSON.stringify(tournament.cards);
-    expect(json).not.toMatch(/pagad|nota/i);
-    for (const c of tournament.cards) expect(Object.keys(c).sort()).toEqual(['id', 'matchId', 'playerId', 'stage', 'teamId', 'type']);
+    expect(json).not.toMatch(/pagad/i);
+    for (const c of tournament.cards) expect(Object.keys(c).sort()).toEqual(['id', 'matchId', 'note', 'playerId', 'stage', 'teamId', 'type']);
   });
 
   it('ordenadas por fecha del partido, más reciente primero; sin partido al final', () => {

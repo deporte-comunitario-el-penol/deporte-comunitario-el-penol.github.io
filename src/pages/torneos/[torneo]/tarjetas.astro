@@ -116,6 +116,11 @@ const H4 = stages.length > 1 ? 'h4' : 'h3';
                   {teamName(c.teamId) && (
                     <span class="text-sm text-ink-muted">{teamName(c.teamId)}</span>
                   )}
+                  {c.note && (
+                    <span class="basis-full text-sm" data-card-note>
+                      <span class="font-semibold">Nota:</span> {c.note}
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>

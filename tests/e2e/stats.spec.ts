@@ -26,6 +26,18 @@ test.describe('US4: estadísticas individuales', () => {
     await expect(match).toContainText('Jugador sin registrar');
   });
 
+  test('la nota de la tarjeta (sanción) se ve en Tarjetas y en la ficha del equipo', async ({
+    page,
+  }) => {
+    await page.goto('torneos/torneo-veredal/tarjetas/');
+    const notes = page.locator('[data-card-note]');
+    await expect(notes).toHaveCount(1);
+    await expect(notes).toHaveText('Nota: 6 FECHAS DE EXPULSION');
+    await expect(page.getByRole('article').filter({ has: notes })).toContainText('Roja');
+    await page.goto('torneos/torneo-veredal/equipos/palmira/');
+    await expect(page.locator('[data-card-note]')).toHaveText('Nota: 6 FECHAS DE EXPULSION');
+  });
+
   test('las pestañas solo muestran secciones con datos', async ({ page }) => {
     await page.goto('torneos/torneo-gremios/');
     const tabs = page.getByRole('navigation', { name: 'Secciones del torneo' }).getByRole('link');

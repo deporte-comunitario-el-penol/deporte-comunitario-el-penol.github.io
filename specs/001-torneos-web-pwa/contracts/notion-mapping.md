@@ -50,7 +50,9 @@ sobrantes. La lista de alias se completa en el spike con los 11 torneos (researc
 | Card.type | Tarjetas | `Tarjeta` (valores con "amarilla"/"azul"/"roja") | select |
 | Card.playerId / teamId / matchId | Tarjetas | `Nombre`; `Equipo`, `Equipo para el JL`; `Partido` | relation (1) |
 
-**Nunca se leen**: `Pagada`, `Nota` u otras propiedades no listadas (FR-023).
+`Card.note` ← `Nota` (`Notas`, `Observación`, `Observaciones`, `Sanción`), texto, opcional.
+
+**Nunca se leen**: `Pagada` u otras propiedades no listadas (FR-023).
 
 ## Bloques de contenido soportados
 

@@ -562,7 +562,8 @@
           "playerId": "p1",
           "teamId": "v-a1",
           "matchId": "v-m1",
-          "stage": null
+          "stage": null,
+          "note": null
         },
         {
           "id": "c2",
@@ -570,7 +571,8 @@
           "playerId": "p2",
           "teamId": "v-a2",
           "matchId": "v-m1",
-          "stage": null
+          "stage": null,
+          "note": null
         },
         {
           "id": "c3",
@@ -578,7 +580,8 @@
           "playerId": "p1",
           "teamId": "v-a1",
           "matchId": "v-m3",
-          "stage": null
+          "stage": null,
+          "note": null
         },
         {
           "id": "c4",
@@ -586,7 +589,8 @@
           "playerId": null,
           "teamId": "v-a3",
           "matchId": "v-m3",
-          "stage": null
+          "stage": null,
+          "note": "6 FECHAS DE EXPULSION"
         }
       ]
     },

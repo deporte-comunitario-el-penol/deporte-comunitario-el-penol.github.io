@@ -52,6 +52,7 @@ export const ALIASES = {
   cardPlayer: ['Nombre'],
   cardTeam: ['Equipo', 'Equipo para el JL'],
   cardMatch: ['Partido'],
+  cardNote: ['Nota', 'Notas', 'Observación', 'Observaciones', 'Sanción'],
 } as const satisfies Record<string, readonly string[]>;
 
 export function findProp(props: Props, aliases: readonly string[]): OfficialProperty | undefined {

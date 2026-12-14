@@ -165,6 +165,8 @@ export const CardSchema = z.object({
   playerId: z.string().nullable(),
   teamId: z.string().nullable(),
   matchId: z.string().nullable(),
+  /** Nota pública del administrador (p. ej. "6 FECHAS DE EXPULSION"); default para snapshots anteriores */
+  note: z.string().nullable().default(null),
   /** Etapa de la vista de tarjetas que la incluye; null si no aplica */
   stage: z.string().nullable(),
 });

@@ -73,7 +73,7 @@ describe('extracción de valores con datos reales', () => {
     const c = rows(tarjetas)[0]!.properties;
     expect(asStrings(findProp(c, ALIASES.cardType))[0]).toMatch(/amarilla|azul|roja/i);
     expect(Object.values(ALIASES).flat().map(normalizeName)).not.toContain('pagada');
-    expect(Object.values(ALIASES).flat().map(normalizeName)).not.toContain('nota');
+    expect(ALIASES.cardNote.map(normalizeName)).toContain('nota'); // la Nota sí es pública (sanciones)
   });
 });
 

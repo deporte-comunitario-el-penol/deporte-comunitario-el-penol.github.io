@@ -56,7 +56,7 @@ serialización del [modelo de datos](../data-model.md). El esquema Zod en
 - Las rutas de `/media/` del snapshot anterior se descargan de nuevo del sitio publicado al
   reutilizarlo.
 - `tournaments` contiene exactamente los torneos de la portada actual de Notion (FR-024).
-- El snapshot no contiene datos internos (`Pagada`, notas de tarjetas) ni el token.
+- El snapshot no contiene datos internos (`Pagada`) ni el token. La `Nota` de las tarjetas sí se incluye (`note`).
 
 ## Manifiesto de estructura
 

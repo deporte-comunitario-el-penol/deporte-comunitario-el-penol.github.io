@@ -18,6 +18,7 @@
 
 ## User Scenarios & Testing *(mandatory)*
 - Q: ¿Se muestra la cancha de cada partido? → A: Sí, cuando la Programación del torneo tiene la propiedad `Cancha` con valor (hoy Fútbol 7 y Torneo Femenino); se muestra en la tarjeta del partido, en la portada, la programación y la ficha de equipo.
+- Q: ¿Se muestra la columna `Nota` de las tarjetas? → A: Sí; el administrador la usa para las fechas de sanción (p. ej. "6 FECHAS DE EXPULSION"). Se muestra junto a la tarjeta en Tarjetas y en la ficha de equipo. `Pagada` sigue sin mostrarse.
 
 ### User Story 1 - Consultar la tabla de posiciones de un torneo (Priority: P1)
 
@@ -275,7 +276,8 @@ del torneo.
   (p. ej. por WhatsApp) y abrir directamente.
 - **FR-022**: El sitio NO DEBE requerir registro ni inicio de sesión para ningún contenido.
 - **FR-023**: El sitio NO DEBE mostrar datos internos de administración que no sean visibles
-  en la página pública de Notion (p. ej. si una tarjeta está pagada).
+  en la página pública de Notion (p. ej. si una tarjeta está pagada). La `Nota` de una tarjeta
+  (p. ej. "6 FECHAS DE EXPULSION") sí se muestra: el administrador la usa para informar sanciones.
 
 **Contenido dinámico**
 
