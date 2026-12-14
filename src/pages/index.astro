@@ -1,14 +1,12 @@
 ---
 /**
- * Portada: programación de hoy por disciplina y torneo (o los próximos partidos), la lista de
- * torneos por disciplina y las secciones libres de Notion (Noticias, etc.).
+ * Portada: programación de hoy por disciplina y torneo (o los próximos partidos).
  * El build renderiza dos listas (research D6); la isla `today.ts` recalcula "hoy" en el cliente.
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import MatchCard from '@/components/MatchCard.astro';
 import { getDisciplines, getHome, getMeta, getTournament, teamsById } from '@/lib/snapshot';
 import ContentBlocks from '@/components/content/ContentBlocks.astro';
-import TournamentList from '@/components/TournamentList.astro';
 import { addDays, formatDateLong, todayInBogota } from '@/lib/format';
 import { selectHome, UPCOMING_LIMIT, type Entry } from '@/scripts/today';
 import { compareMatches } from '@/lib/domain/matches';
@@ -106,10 +104,12 @@ const contentSections = getHome().sections.filter((s) => s.kind !== 'sponsors');
     </p>
   </div>
 
-  <section id="torneos" aria-labelledby="sec-torneos" class="mt-10 scroll-mt-20">
-    <h2 id="sec-torneos" class="mb-3 text-2xl font-bold">Torneos</h2>
-    <TournamentList />
-  </section>
+  <a
+    href={url('torneos/')}
+    class="mt-4 inline-flex min-h-11 items-center rounded-lg bg-accent px-5 font-semibold text-accent-ink"
+  >
+    Ver todos los torneos
+  </a>
 
   {
     contentSections.map((s) => (

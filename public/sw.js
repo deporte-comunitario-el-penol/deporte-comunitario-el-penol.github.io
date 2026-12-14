@@ -4,11 +4,11 @@
  * - HTML y /data/: network-first con respaldo en caché (modo sin conexión, FR-020).
  * - /_astro/, /icons/, /media/: cache-first (nombres con hash o estables).
  */
-const VERSION = 'v3';
+const VERSION = 'v2';
 const SHELL = `shell-${VERSION}`;
 const PAGES = `pages-${VERSION}`;
 const ASSETS = `assets-${VERSION}`;
-const SHELL_URLS = ['./', './instalar/', './manifest.webmanifest', './icons/icon-192.png', './favicon.svg'];
+const SHELL_URLS = ['./', './torneos/', './instalar/', './manifest.webmanifest', './icons/icon-192.png', './favicon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(SHELL).then((c) => c.addAll(SHELL_URLS)).then(() => self.skipWaiting()));

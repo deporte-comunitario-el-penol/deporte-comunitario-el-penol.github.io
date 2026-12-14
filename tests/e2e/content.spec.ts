@@ -4,7 +4,7 @@ test.describe('US6: contenido libre de Notion', () => {
   test('portada: secciones en orden con anclas; patrocinadores en el pie de todas las páginas', async ({ page }) => {
     await page.goto('./');
     const headings = await page.locator('main section[id] > h2').allTextContents();
-    expect(headings.map((h) => h.trim())).toEqual(['Torneos', 'Noticias', 'Inscripciones']);
+    expect(headings.map((h) => h.trim())).toEqual(['Noticias', 'Inscripciones']);
     await expect(page.locator('#noticias')).toBeVisible();
     await expect(page.locator('#noticias img')).toHaveAttribute('alt', /.+/);
 
@@ -14,7 +14,7 @@ test.describe('US6: contenido libre de Notion', () => {
     await expect(fb).toHaveAttribute('target', '_blank');
     await expect(fb).toHaveAttribute('rel', /noopener/);
 
-    for (const path of ['./', 'instalar/', 'torneos/torneo-veredal/goleadores/']) {
+    for (const path of ['./', 'torneos/', 'torneos/torneo-veredal/goleadores/']) {
       await page.goto(path);
       await expect(page.locator('footer').getByRole('heading', { name: 'Patrocina' })).toBeVisible();
       await expect(page.locator('footer')).toContainText('INDERPE');
